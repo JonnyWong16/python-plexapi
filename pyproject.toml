@@ -38,9 +38,110 @@ markers = [
     "authenticated: test plexapi authenticated.",
 ]
 
+[tool.mypy]
+python_version = "3.11"
+files = ["plexapi"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unused_configs = true
+show_error_codes = true
+pretty = true
+
+# Errors that predate the type-hinting effort; re-enable as they are fixed.
+disable_error_code = [
+    "attr-defined",       # mixin/base attributes provided by composed classes or XML payloads
+    "assignment",         # incompatible reassignment in class bodies, often the same pattern
+    "union-attr",         # attribute access on Optional values not guarded
+    "misc",               # mixed bag; triage individually when enabling stricter checks
+    "index",              # unhashable / bad index types in dynamic XML access
+    "var-annotated",      # empty collection literals needing annotation
+    "has-type",           # forward-reference resolution in dynamically built classes
+    "operator",           # unsupported operators on dynamic types
+    "call-overload",      # overload resolution failures in dynamic dispatch
+    "valid-type",         # forward references inside type expressions
+    "truthy-function",    # function used in a truthy context
+    "str-bytes-safe",     # str/bytes interop in the upload/download paths
+    "override",           # _reload()/reload()/sync() overrides narrowing their base signature
+    "arg-type",           # argument types in dynamic XML/dict access paths
+]
+
+# The whole package is not yet fully annotated; remove entries as they are migrated.
+[[tool.mypy.overrides]]
+module = [
+    "plexapi",
+    "plexapi.alert",
+    "plexapi.audio",
+    "plexapi.base",
+    "plexapi.client",
+    "plexapi.collection",
+    "plexapi.config",
+    "plexapi.const",
+    "plexapi.exceptions",
+    "plexapi.gdm",
+    "plexapi.library",
+    "plexapi.media",
+    "plexapi.myplex",
+    "plexapi.photo",
+    "plexapi.playlist",
+    "plexapi.playqueue",
+    "plexapi.server",
+    "plexapi.settings",
+    "plexapi.sonos",
+    "plexapi.sync",
+    "plexapi.utils",
+    "plexapi.video",
+]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_decorators = false
+
+# Mixin classes rely on attributes provided by the composed class; until
+# the mixin/base composition is typed, these lookups cannot resolve.
+[[tool.mypy.overrides]]
+module = [
+    "plexapi.mixins.advanced_settings",
+    "plexapi.mixins.edit",
+    "plexapi.mixins.editions",
+    "plexapi.mixins.objects",
+    "plexapi.mixins.played_unplayed",
+    "plexapi.mixins.rating",
+    "plexapi.mixins.resources",
+    "plexapi.mixins.smart_filter",
+    "plexapi.mixins.split_merge",
+    "plexapi.mixins.unmatch_match",
+    "plexapi.mixins.watchlist",
+]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_decorators = false
+disable_error_code = ["attr-defined"]
+
+# The jwt extra and its transitive stubs are optional at runtime.
+[[tool.mypy.overrides]]
+module = [
+    "cryptography.*",
+    "jwt.*",
+    "websocket.*",
+]
+ignore_missing_imports = true
+
+# Runtime dependencies without (complete) type stubs; typed as Any.
+[[tool.mypy.overrides]]
+module = [
+    "requests.*",
+    "tqdm.*",
+]
+ignore_missing_imports = true
+
 [dependency-groups]
 dev = [
     "flake8==7.5.0",
+    "mypy==2.5.0",
     "pillow==13.0.0",
     "pyjwt[crypto]==2.15.1",
     "pytest==9.2.0",
