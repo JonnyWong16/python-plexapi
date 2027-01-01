@@ -11,10 +11,12 @@ import uuid
 import warnings
 import zipfile
 from collections import deque
+from collections.abc import Callable, Iterable, Iterator
 from datetime import datetime, timedelta
 from getpass import getpass
 from hashlib import sha1
 from threading import Event, Thread
+from typing import TYPE_CHECKING, Any, TypeVar
 from urllib.parse import quote
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -27,6 +29,12 @@ try:
     from tqdm import tqdm
 except ImportError:
     tqdm = None
+
+if TYPE_CHECKING:
+    from plexapi.myplex import MyPlexAccount, MyPlexDevice
+    from plexapi.server import PlexServer
+
+_T = TypeVar('_T')
 
 log = logging.getLogger('plexapi')
 
@@ -101,7 +109,7 @@ TAGTYPES = {
 REVERSETAGTYPES = {v: k for k, v in TAGTYPES.items()}
 
 # Plex Objects - Populated at runtime
-PLEXOBJECTS = {}
+PLEXOBJECTS: dict[str, type] = {}
 
 # Global timezone for toDatetime() conversions, set by setDatetimeTimezone()
 DATETIME_TIMEZONE = None
@@ -110,47 +118,49 @@ DATETIME_TIMEZONE = None
 class SecretsFilter(logging.Filter):
     """ Logging filter to hide secrets. """
 
-    def __init__(self, secrets=None):
-        self.secrets = secrets or set()
+    def __init__(self, secrets: Iterable[str] | None = None) -> None:
+        self.secrets: set[str] = set(secrets) if secrets else set()
 
-    def add_secret(self, secret):
+    def add_secret(self, secret: str) -> str:
         if secret is not None and secret != '':
             self.secrets.add(secret)
         return secret
 
-    def filter(self, record):
-        cleanargs = list(record.args)
-        for i in range(len(cleanargs)):
-            if isinstance(cleanargs[i], str):
+    def filter(self, record: logging.LogRecord) -> bool:
+        args = record.args if isinstance(record.args, tuple) else ()
+        cleaned = []
+        for arg in args:
+            if isinstance(arg, str):
                 for secret in self.secrets:
-                    cleanargs[i] = cleanargs[i].replace(secret, '<hidden>')
-        record.args = tuple(cleanargs)
+                    arg = arg.replace(secret, '<hidden>')
+            cleaned.append(arg)
+        record.args = tuple(cleaned)
         return True
 
 
-def registerPlexObject(cls):
+def registerPlexObject(cls: type[Any]) -> type[Any]:
     """ Registry of library types we may come across when parsing XML. This allows us to
         define a few helper functions to dynamically convert the XML into objects. See
         buildItem() below for an example.
     """
-    etype = getattr(cls, 'STREAMTYPE', getattr(cls, 'TAGTYPE', cls.TYPE))
-    ehash = f'{cls.TAG}.{etype}' if etype else cls.TAG
+    etype: Any = getattr(cls, 'STREAMTYPE', getattr(cls, 'TAGTYPE', getattr(cls, 'TYPE', None)))
+    ehash = f'{getattr(cls, "TAG", None)}.{etype}' if etype else getattr(cls, 'TAG', '')
     if getattr(cls, '_SESSIONTYPE', None):
         ehash = f"{ehash}.session"
     elif getattr(cls, '_HISTORYTYPE', None):
         ehash = f"{ehash}.history"
     if ehash in PLEXOBJECTS:
-        raise Exception(f'Ambiguous PlexObject definition {cls.__name__}(tag={cls.TAG}, type={etype}) '
+        raise Exception(f'Ambiguous PlexObject definition {cls.__name__}(tag={getattr(cls, "TAG", None)}, type={etype}) '
                         f'with {PLEXOBJECTS[ehash].__name__}')
     PLEXOBJECTS[ehash] = cls
     return cls
 
 
-def getPlexObject(ehash, default):
+def getPlexObject(ehash: str, default: str) -> type[Any] | None:
     """ Return the PlexObject class for the specified ehash. This recursively looks up the class
         with the highest specificity, falling back to the default class if not found.
     """
-    cls = PLEXOBJECTS.get(ehash)
+    cls: type | None = PLEXOBJECTS.get(ehash)
     if cls is not None:
         return cls
     if '.' in ehash:
@@ -159,7 +169,7 @@ def getPlexObject(ehash, default):
     return PLEXOBJECTS.get(default)
 
 
-def cast(func, value):
+def cast(func: Callable[[Any], Any] | None, value: Any) -> Any:
     """ Cast the specified value to the specified type (returned by func). Currently this
         only support str, int, float, bool. Should be extended if needed.
 
@@ -184,7 +194,7 @@ def cast(func, value):
     return func(value)
 
 
-def joinArgs(args):
+def joinArgs(args: dict[str, Any] | None) -> str:
     """ Returns a query string (uses for HTTP URLs) where only the value is URL encoded.
         Example return value: '?genre=action&type=1337'.
 
@@ -200,11 +210,11 @@ def joinArgs(args):
     return f"?{'&'.join(arglist)}"
 
 
-def lowerFirst(s):
+def lowerFirst(s: str) -> str:
     return s[0].lower() + s[1:]
 
 
-def rget(obj, attrstr, default=None, delim='.'):  # pragma: no cover
+def rget(obj: Any, attrstr: str, default: Any = None, delim: str = '.') -> Any:  # pragma: no cover
     """ Returns the value at the specified attrstr location within a nested tree of
         dicts, lists, tuples, functions, classes, etc. The lookup is done recursively
         for each key in attrstr (split by by the delimiter) This function is heavily
@@ -235,7 +245,7 @@ def rget(obj, attrstr, default=None, delim='.'):  # pragma: no cover
         return default
 
 
-def searchType(libtype):
+def searchType(libtype: str) -> int:
     """ Returns the integer value of the library string type.
 
         Parameters:
@@ -249,11 +259,11 @@ def searchType(libtype):
         return SEARCHTYPES[libtype]
     except KeyError:
         if libtype in [str(k) for k in REVERSESEARCHTYPES]:
-            return libtype
+            return int(libtype)
         raise NotFound(f'Unknown libtype: {libtype}') from None
 
 
-def reverseSearchType(libtype):
+def reverseSearchType(libtype: int | str) -> str:
     """ Returns the string value of the library type.
 
         Parameters:
@@ -270,7 +280,7 @@ def reverseSearchType(libtype):
         raise NotFound(f'Unknown libtype: {libtype}') from None
 
 
-def tagType(tag):
+def tagType(tag: str) -> int:
     """ Returns the integer value of the library tag type.
 
         Parameters:
@@ -284,11 +294,11 @@ def tagType(tag):
         return TAGTYPES[tag]
     except KeyError:
         if tag in [str(k) for k in REVERSETAGTYPES]:
-            return tag
+            return int(tag)
         raise NotFound(f'Unknown tag: {tag}') from None
 
 
-def reverseTagType(tag):
+def reverseTagType(tag: int | str) -> str:
     """ Returns the string value of the library tag type.
 
         Parameters:
@@ -305,7 +315,7 @@ def reverseTagType(tag):
         raise NotFound(f'Unknown tag: {tag}') from None
 
 
-def threaded(callback, listargs):
+def threaded(callback: Callable[..., Any], listargs: list[list[Any]]) -> list[Any]:
     """ Returns the result of <callback> for each set of `*args` in listargs. Each call
         to <callback> is called concurrently in their own separate threads.
 
@@ -313,7 +323,8 @@ def threaded(callback, listargs):
             callback (Callable[..., Any]): Callback function to apply to each set of `*args`.
             listargs (list): List of lists; `*args` to pass each thread.
     """
-    threads, results = [], []
+    threads: list[Thread] = []
+    results: list[Any] = []
     job_is_done_event = Event()
     for args in listargs:
         args += [results, len(results)]
@@ -329,7 +340,7 @@ def threaded(callback, listargs):
     return [r for r in results if r is not None]
 
 
-def setDatetimeTimezone(value):
+def setDatetimeTimezone(value: bool | str | None) -> Any:
     """ Sets the timezone to use when converting values with :func:`toDatetime`.
 
         Parameters:
@@ -368,7 +379,7 @@ def setDatetimeTimezone(value):
     return DATETIME_TIMEZONE
 
 
-def _parseTimestamp(value, tzinfo):
+def _parseTimestamp(value: Any, tzinfo: ZoneInfo | None) -> datetime | None:
     """ Helper function to parse a timestamp value into a datetime object. """
     try:
         value = int(value)
@@ -389,7 +400,7 @@ def _parseTimestamp(value, tzinfo):
             return None
 
 
-def toDatetime(value, format=None):
+def toDatetime(value: str | None, format: str | None = None) -> datetime | None:
     """ Returns a datetime object from the specified value.
 
         Parameters:
@@ -414,7 +425,7 @@ def toDatetime(value, format=None):
     return value
 
 
-def millisecondToHumanstr(milliseconds):
+def millisecondToHumanstr(milliseconds: str | int) -> str:
     """ Returns human readable time duration [D day[s], ]HH:MM:SS.UUU from milliseconds.
 
         Parameters:
@@ -430,7 +441,7 @@ def millisecondToHumanstr(milliseconds):
     return ('' if days == 0 else f'{days} day{"s" if days > 1 else ""}, ') + f'{hours:02d}:{mins:02d}:{secs:02d}.{ms:03d}'
 
 
-def toList(value, itemcast=None, delim=','):
+def toList(value: str | None, itemcast: Callable[[str], Any] | None = None, delim: str = ',') -> list[Any]:
     """ Returns a list of strings from the specified value.
 
         Parameters:
@@ -443,7 +454,7 @@ def toList(value, itemcast=None, delim=','):
     return [itemcast(item) for item in value.split(delim) if item != '']
 
 
-def cleanFilename(filename, replace='_', default='untitled'):
+def cleanFilename(filename: str, replace: str = '_', default: str = 'untitled') -> str:
     """ Returns a filename safe for use in the file system.
 
         Parameters:
@@ -456,8 +467,14 @@ def cleanFilename(filename, replace='_', default='untitled'):
     return cleaned.strip(' ._-') or default
 
 
-def downloadSessionImages(server, filename=None, height=150, width=150,
-                          opacity=100, saturation=100):  # pragma: no cover
+def downloadSessionImages(
+    server: 'PlexServer',
+    filename: str | None = None,
+    height: int = 150,
+    width: int = 150,
+    opacity: int = 100,
+    saturation: int = 100,
+) -> dict[str, dict[str, str]]:  # pragma: no cover
     """ Helper to download a bif image or thumb.url from plex.server.sessions.
 
        Parameters:
@@ -489,8 +506,17 @@ def downloadSessionImages(server, filename=None, height=150, width=150,
     return info
 
 
-def download(url, token, filename=None, savepath=None, session=None, chunksize=4096,   # noqa: C901
-             unpack=False, mocked=False, showstatus=False):
+def download(  # noqa: C901
+    url: str,
+    token: str,
+    filename: str | None = None,
+    savepath: str | None = None,
+    session: requests.Session | None = None,
+    chunksize: int = 4096,
+    unpack: bool = False,
+    mocked: bool = False,
+    showstatus: bool = False,
+) -> str:
     """ Helper to download a thumb, videofile or other media item. Returns the local
         path to the downloaded file.
 
@@ -528,11 +554,13 @@ def download(url, token, filename=None, savepath=None, session=None, chunksize=4
     os.makedirs(savepath, exist_ok=True)
 
     # try getting filename from header if not specified in arguments (used for logs, db)
+    header_filename: str = ''
     if not filename and response.headers.get('Content-Disposition'):
-        filename = re.findall(r'filename=\"(.+)\"', response.headers.get('Content-Disposition'))
-        filename = filename[0] if filename[0] else None
+        matches = re.findall(r'filename=\"(.+)\"', response.headers.get('Content-Disposition'))
+        if matches and matches[0]:
+            header_filename = matches[0]
 
-    filename = os.path.basename(filename)
+    filename = os.path.basename(filename or header_filename)
     fullpath = os.path.join(savepath, filename)
     # append file.ext from content-type if not already there
     extension = os.path.splitext(fullpath)[-1]
@@ -568,7 +596,7 @@ def download(url, token, filename=None, savepath=None, session=None, chunksize=4
     return fullpath
 
 
-def getMyPlexAccount(opts=None):  # pragma: no cover
+def getMyPlexAccount(opts: Any = None) -> 'MyPlexAccount':  # pragma: no cover
     """ Helper function tries to get a MyPlex Account instance by checking
         the the following locations for a username and password. This is
         useful to create user-friendly command line tools.
@@ -599,7 +627,11 @@ def getMyPlexAccount(opts=None):  # pragma: no cover
     return MyPlexAccount(username, password)
 
 
-def createMyPlexDevice(headers=None, account=None, timeout=10):  # pragma: no cover
+def createMyPlexDevice(
+    headers: dict | None = None,
+    account: 'MyPlexAccount | None' = None,
+    timeout: int = 10,
+) -> 'MyPlexDevice':  # pragma: no cover
     """ Helper function to create a new MyPlexDevice. Returns a new MyPlexDevice instance.
 
         Parameters:
@@ -627,7 +659,11 @@ def createMyPlexDevice(headers=None, account=None, timeout=10):  # pragma: no co
     return account.device(clientId=clientIdentifier)
 
 
-def plexOAuth(headers, forwardUrl=None, timeout=120):  # pragma: no cover
+def plexOAuth(
+    headers: dict | None,
+    forwardUrl: str | None = None,
+    timeout: int | None = 120,
+) -> 'MyPlexAccount | None':  # pragma: no cover
     """ Helper function for Plex OAuth login. Returns a new MyPlexAccount instance.
 
         Parameters:
@@ -656,8 +692,16 @@ def plexOAuth(headers, forwardUrl=None, timeout=120):  # pragma: no cover
     else:
         print('Login failed.')
 
+    return None
 
-def plexJWTAuth(headers=None, forwardUrl=None, timeout=120, keypair=(None, None), scopes=None):  # pragma: no cover
+
+def plexJWTAuth(
+    headers: dict | None = None,
+    forwardUrl: str | None = None,
+    timeout: int = 120,
+    keypair: tuple[str | bytes | None, str | bytes | None] = (None, None),
+    scopes: list[str] | None = None,
+) -> 'MyPlexAccount | None':  # pragma: no cover
     """ Helper function for Plex JWT authentication using Plex OAuth. Returns a new MyPlexAccount instance.
 
         Parameters:
@@ -695,8 +739,10 @@ def plexJWTAuth(headers=None, forwardUrl=None, timeout=120, keypair=(None, None)
     else:
         print('JWT authentication failed.')
 
+    return None
 
-def choose(msg, items, attr):  # pragma: no cover
+
+def choose(msg: str, items: list[_T], attr: Callable[..., Any] | str) -> Any:  # pragma: no cover
     """ Command line helper to display a list of choices, asking the
         user to choose one of the options.
     """
@@ -723,7 +769,7 @@ def choose(msg, items, attr):  # pragma: no cover
             pass
 
 
-def getAgentIdentifier(section, agent):
+def getAgentIdentifier(section: Any, agent: str) -> str:
     """ Return the full agent identifier from a short identifier, name, or confirm full identifier. """
     agents = []
     for ag in section.agents():
@@ -734,7 +780,7 @@ def getAgentIdentifier(section, agent):
     raise NotFound(f"Could not find \"{agent}\" in agents list ({', '.join(agents)})")
 
 
-def base64str(text):
+def base64str(text: str) -> str:
     return base64.b64encode(text.encode('utf-8')).decode('utf-8')
 
 
@@ -742,13 +788,13 @@ def base64urlEncode(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b'=').decode('utf-8')
 
 
-def deprecated(message, stacklevel=2):
-    def decorator(func):
+def deprecated(message: str, stacklevel: int = 2) -> Callable[[Callable], Callable]:
+    def decorator(func: Callable) -> Callable:
         """This is a decorator which can be used to mark functions
         as deprecated. It will result in a warning being emitted
         when the function is used."""
         @functools.wraps(func)
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: Any, **kwargs: Any) -> Any:
             msg = f'Call to deprecated function or method "{func.__name__}", {message}.'
             warnings.warn(msg, category=DeprecationWarning, stacklevel=stacklevel)
             log.warning(msg)
@@ -757,7 +803,7 @@ def deprecated(message, stacklevel=2):
     return decorator
 
 
-def iterXMLBFS(root, tag=None):
+def iterXMLBFS(root: ElementTree.Element, tag: str | None = None) -> Iterator[ElementTree.Element]:
     """ Iterate through an XML tree using a breadth-first search.
         If tag is specified, only return nodes with that tag.
     """
@@ -769,21 +815,21 @@ def iterXMLBFS(root, tag=None):
         queue.extend(list(node))
 
 
-def toJson(obj, **kwargs):
+def toJson(obj: Any, **kwargs: Any) -> str:
     """ Convert an object to a JSON string.
 
         Parameters:
             obj (object): The object to convert.
             **kwargs (dict): Keyword arguments to pass to ``json.dumps()``.
     """
-    def serialize(obj):
+    def serialize(obj: Any) -> Any:
         if isinstance(obj, datetime):
             return obj.isoformat()
         return {k: v for k, v in obj.__dict__.items() if not k.startswith('_')}
     return json.dumps(obj, default=serialize, **kwargs)
 
 
-def openOrRead(file):
+def openOrRead(file: str | bytes) -> bytes:
     if isinstance(file, bytes):
         return file
     if hasattr(file, 'read'):
@@ -792,7 +838,7 @@ def openOrRead(file):
         return f.read()
 
 
-def sha1hash(guid):
+def sha1hash(guid: str) -> str:
     """ Return the SHA1 hash of a guid. """
     return sha1(guid.encode('utf-8')).hexdigest()
 
@@ -835,11 +881,11 @@ _illegal_XML_ranges = [
 _illegal_XML_re = re.compile(fr'[{"".join(_illegal_XML_ranges)}]')
 
 
-def cleanXMLString(s):
+def cleanXMLString(s: str) -> str:
     return _illegal_XML_re.sub('', s)
 
 
-def parseXMLString(s: str):
+def parseXMLString(s: str) -> ElementTree.Element | None:
     """ Parse an XML string and return an ElementTree object. """
     if not s.strip():
         return None

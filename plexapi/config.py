@@ -1,6 +1,8 @@
 import os
 from collections import defaultdict
 from configparser import ConfigParser
+from collections.abc import Callable
+from typing import Any
 
 from plexapi import utils
 
@@ -15,12 +17,12 @@ class PlexConfig(ConfigParser):
             path (str): Path of the configuration file to load.
     """
 
-    def __init__(self, path):
+    def __init__(self, path: str) -> None:
         ConfigParser.__init__(self)
         self.read(path)
         self.data = self._asDict()
 
-    def get(self, key, default=None, cast=None):
+    def get(self, key: str, default: Any = None, cast: Callable[[Any], Any] | None = None) -> Any:
         """ Returns the specified configuration value or <default> if not found.
 
             Parameters:
@@ -40,17 +42,18 @@ class PlexConfig(ConfigParser):
         except:  # noqa: E722
             return default
 
-    def _asDict(self):
+    def _asDict(self) -> dict[str, dict[str, Any]]:
         """ Returns all configuration values as a dictionary. """
-        config = defaultdict(dict)
-        for section in self._sections:
-            for name, value in self._sections[section].items():
+        config: dict[str, dict[str, Any]] = defaultdict(dict)
+        sections: dict[str, dict[str, str]] = self._sections
+        for section in sections:
+            for name, value in sections[section].items():
                 if name != '__name__':
                     config[section.lower()][name.lower()] = value
         return dict(config)
 
 
-def reset_base_headers():
+def reset_base_headers() -> dict[str, str]:
     """ Return the base headers, advertising capabilities only when explicitly configured. """
     import plexapi
     headers = {

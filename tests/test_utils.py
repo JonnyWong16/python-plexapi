@@ -78,8 +78,8 @@ def test_utils_downloadSessionImages():
 def test_utils_searchType():
     st = utils.searchType("movie")
     assert st == 1
-    movie = utils.searchType(1)
-    assert movie == "1"
+    libtype = utils.searchType(1)
+    assert libtype == 1
     with pytest.raises(NotFound):
         utils.searchType("kekekekeke")
 
