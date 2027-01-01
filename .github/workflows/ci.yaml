@@ -71,10 +71,49 @@ jobs:
         flake8 --count --max-complexity=12 --max-line-length=127 --statistics
         echo "::endgroup::"
 
+  lint-mypy:
+    name: Check mypy
+    runs-on: ubuntu-latest
+    steps:
+    - name: Check out code from Github
+      uses: actions/checkout@v7
+
+    - name: Set up Python ${{ env.DEFAULT_PYTHON }}
+      id: python
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ env.DEFAULT_PYTHON }}
+
+    - name: Restore Python ${{ steps.python.outputs.python-version }} virtual environment
+      id: cache-venv
+      uses: actions/cache@v6
+      with:
+        path: venv
+        key: >-
+          ${{ env.CACHE_VERSION }}-${{ runner.os }}-venv-${{
+          steps.python.outputs.python-version }}-${{
+          hashFiles('pyproject.toml') }}
+        restore-keys: >-
+          ${{ env.CACHE_VERSION }}-${{ runner.os }}-venv-${{
+          steps.python.outputs.python-version }}-
+
+    - name: Create Python virtual environment
+      if: steps.cache-venv.outputs.cache-hit != 'true'
+      run: |
+        python -m venv venv
+        . venv/bin/activate
+        pip install -U pip
+        pip install --group dev
+        pip install -e .
+
+    - name: Lint with mypy
+      run: |
+        . venv/bin/activate
+        mypy
 
   pytest:
     name: pytest (${{ matrix.plex }})
-    needs: lint-flake8
+    needs: [lint-flake8, lint-mypy]
     runs-on: ubuntu-latest
     env:
       PLEXAPI_AUTH_SERVER_BASEURL: http://127.0.0.1:32400
