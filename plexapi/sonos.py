@@ -21,9 +21,9 @@ class PlexSonosClient(PlexClient):
         https://github.com/plexinc/plex-media-player/wiki/Remote-control-API
 
         Parameters:
-            account (:class:`~plexapi.myplex.PlexAccount`): PlexAccount instance this
+            account (plexapi.myplex.MyPlexAccount): MyPlexAccount instance this
                 Sonos speaker is associated with.
-            data (ElementTree): Response from Plex Sonos API used to build this client.
+            data (ElementTree.Element): Response from Plex Sonos API used to build this client.
 
         Attributes:
             deviceClass (str): "speaker"
@@ -33,16 +33,16 @@ class PlexSonosClient(PlexClient):
             platformVersion (str): Build version of Sonos speaker firmware.
             product (str): "Sonos"
             protocol (str): "plex"
-            protocolCapabilities (list<str>): List of client capabilities (timeline, playback,
+            protocolCapabilities (list[str]): List of client capabilities (timeline, playback,
                 playqueues, provider-playback)
-            server (:class:`~plexapi.server.PlexServer`): Server this client is connected to.
-            session (:class:`~requests.Session`): Session object used for connection.
+            server (plexapi.server.PlexServer): Server this client is connected to.
+            session (requests.Session): Session object used for connection.
             title (str): Name of this Sonos speaker.
             token (str): X-Plex-Token used for authentication
             _baseurl (str): Address of public Plex Sonos API endpoint.
             _commandId (int): Counter for commands sent to Plex API.
             _token (str): Token associated with linked Plex account.
-            _session (obj): Requests session object used to access this client.
+            _session (requests.sessions.Session): Requests session object used to access this client.
     """
 
     def __init__(self, account, data, timeout=None):

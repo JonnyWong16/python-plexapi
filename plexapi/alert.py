@@ -26,14 +26,15 @@ class AlertListener(threading.Thread):
         When metadata agent is not set for the library processing ends with state=1.
 
         Parameters:
-            server (:class:`~plexapi.server.PlexServer`): PlexServer this listener is connected to.
-            callback (func): Callback function to call on received messages. The callback function
+            server (plexapi.server.PlexServer): PlexServer this listener is connected to.
+            callback (Callable[[dict], None] | None): Callback function to call on received messages. The callback function
                 will be sent a single argument 'data' which will contain a dictionary of data
                 received from the server. :samp:`def my_callback(data): ...`
-            callbackError (func): Callback function to call on errors. The callback function
+            callbackError (Callable[[Exception], None] | None): Callback function to call on errors. The callback function
                 will be sent a single argument 'error' which will contain the Error object.
                 :samp:`def my_callback(error): ...`
-            ws_socket (socket): Socket to use for the connection. If not specified, a new socket will be created.
+            ws_socket (socket.socket | None): Socket to use for the connection. If not specified,
+                a new socket will be created.
     """
     key = '/:/websockets/notifications'
 

@@ -37,7 +37,7 @@ class AddedAtMixin(EditFieldMixin):
         """ Edit the added at date.
 
             Parameters:
-                addedAt (int or str or datetime): The new value as a unix timestamp (int),
+                addedAt (int | str | datetime): The new value as a unix timestamp (int),
                     "YYYY-MM-DD" (str), or datetime object.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
@@ -107,7 +107,7 @@ class OriginallyAvailableMixin(EditFieldMixin):
         """ Edit the originally available date.
 
             Parameters:
-                originallyAvailable (str or datetime): The new value "YYYY-MM-DD (str) or datetime object.
+                originallyAvailable (str | datetime): The new value "YYYY-MM-DD (str) or datetime object.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         if isinstance(originallyAvailable, datetime):
@@ -243,7 +243,7 @@ class PhotoCapturedTimeMixin(EditFieldMixin):
         """ Edit the photo captured time.
 
             Parameters:
-                capturedTime (str or datetime): The new value "YYYY-MM-DD hh:mm:ss" (str) or datetime object.
+                capturedTime (str | datetime): The new value "YYYY-MM-DD hh:mm:ss" (str) or datetime object.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         if isinstance(capturedTime, datetime):
@@ -273,7 +273,7 @@ class EditTagsMixin:
 
             Parameters:
                 tag (str): Name of the tag to edit.
-                items (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags to add or remove.
+                items (list[str] | list[plexapi.media.MediaTag]): List of tags to add or remove.
                 locked (bool): True (default) to lock the tags, False to unlock the tags.
                 remove (bool): True to remove the tags in items.
 
@@ -347,7 +347,7 @@ class CollectionMixin(EditTagsMixin):
         """ Add a collection tag(s).
 
             Parameters:
-                collections (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                collections (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('collection', collections, locked=locked)
@@ -356,7 +356,7 @@ class CollectionMixin(EditTagsMixin):
         """ Remove a collection tag(s).
 
             Parameters:
-                collections (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                collections (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('collection', collections, locked=locked, remove=True)
@@ -369,7 +369,7 @@ class CountryMixin(EditTagsMixin):
         """ Add a country tag(s).
 
             Parameters:
-                countries (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                countries (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('country', countries, locked=locked)
@@ -378,7 +378,7 @@ class CountryMixin(EditTagsMixin):
         """ Remove a country tag(s).
 
             Parameters:
-                countries (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                countries (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('country', countries, locked=locked, remove=True)
@@ -391,7 +391,7 @@ class DirectorMixin(EditTagsMixin):
         """ Add a director tag(s).
 
             Parameters:
-                directors (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                directors (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('director', directors, locked=locked)
@@ -400,7 +400,7 @@ class DirectorMixin(EditTagsMixin):
         """ Remove a director tag(s).
 
             Parameters:
-                directors (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                directors (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('director', directors, locked=locked, remove=True)
@@ -413,7 +413,7 @@ class GenreMixin(EditTagsMixin):
         """ Add a genre tag(s).
 
             Parameters:
-                genres (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                genres (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('genre', genres, locked=locked)
@@ -422,7 +422,7 @@ class GenreMixin(EditTagsMixin):
         """ Remove a genre tag(s).
 
             Parameters:
-                genres (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                genres (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('genre', genres, locked=locked, remove=True)
@@ -435,7 +435,7 @@ class LabelMixin(EditTagsMixin):
         """ Add a label tag(s).
 
             Parameters:
-                labels (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                labels (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('label', labels, locked=locked)
@@ -444,7 +444,7 @@ class LabelMixin(EditTagsMixin):
         """ Remove a label tag(s).
 
             Parameters:
-                labels (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                labels (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('label', labels, locked=locked, remove=True)
@@ -457,7 +457,7 @@ class MoodMixin(EditTagsMixin):
         """ Add a mood tag(s).
 
             Parameters:
-                moods (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                moods (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('mood', moods, locked=locked)
@@ -466,7 +466,7 @@ class MoodMixin(EditTagsMixin):
         """ Remove a mood tag(s).
 
             Parameters:
-                moods (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                moods (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('mood', moods, locked=locked, remove=True)
@@ -479,7 +479,7 @@ class ProducerMixin(EditTagsMixin):
         """ Add a producer tag(s).
 
             Parameters:
-                producers (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                producers (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('producer', producers, locked=locked)
@@ -488,7 +488,7 @@ class ProducerMixin(EditTagsMixin):
         """ Remove a producer tag(s).
 
             Parameters:
-                producers (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                producers (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('producer', producers, locked=locked, remove=True)
@@ -501,7 +501,7 @@ class SimilarArtistMixin(EditTagsMixin):
         """ Add a similar artist tag(s).
 
             Parameters:
-                artists (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                artists (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('similar', artists, locked=locked)
@@ -510,7 +510,7 @@ class SimilarArtistMixin(EditTagsMixin):
         """ Remove a similar artist tag(s).
 
             Parameters:
-                artists (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                artists (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('similar', artists, locked=locked, remove=True)
@@ -523,7 +523,7 @@ class StyleMixin(EditTagsMixin):
         """ Add a style tag(s).
 
             Parameters:
-                styles (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                styles (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('style', styles, locked=locked)
@@ -532,7 +532,7 @@ class StyleMixin(EditTagsMixin):
         """ Remove a style tag(s).
 
             Parameters:
-                styles (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                styles (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('style', styles, locked=locked, remove=True)
@@ -545,7 +545,7 @@ class TagMixin(EditTagsMixin):
         """ Add a tag(s).
 
             Parameters:
-                tags (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                tags (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('tag', tags, locked=locked)
@@ -554,7 +554,7 @@ class TagMixin(EditTagsMixin):
         """ Remove a tag(s).
 
             Parameters:
-                tags (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                tags (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('tag', tags, locked=locked, remove=True)
@@ -567,7 +567,7 @@ class WriterMixin(EditTagsMixin):
         """ Add a writer tag(s).
 
             Parameters:
-                writers (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                writers (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('writer', writers, locked=locked)
@@ -576,7 +576,7 @@ class WriterMixin(EditTagsMixin):
         """ Remove a writer tag(s).
 
             Parameters:
-                writers (List<str> or List<:class:`~plexapi.media.MediaTag`>): List of tags.
+                writers (list[str] | list[plexapi.media.MediaTag]): List of tags.
                 locked (bool): True (default) to lock the field, False to unlock the field.
         """
         return self.editTags('writer', writers, locked=locked, remove=True)

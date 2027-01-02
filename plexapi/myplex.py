@@ -41,13 +41,15 @@ class MyPlexAccount(PlexObject):
         and return this object.
 
         Parameters:
-            username (str): Plex login username if not using a token.
-            password (str): Plex login password if not using a token.
-            token (str): Plex authentication token instead of username and password.
-            session (requests.Session, optional): Use your own session object if you want to
+            username (str | None): Plex login username if not using a token.
+            password (str | None): Plex login password if not using a token.
+            token (str | None): Plex authentication token instead of username and password.
+            session (requests.Session | None): Use your own session object if you want to
                 cache the http responses from PMS.
-            timeout (int): timeout in seconds on initial connect to myplex (default config.TIMEOUT).
-            code (str): Two-factor authentication code to use when logging in with username and password.
+            timeout (int | None): timeout in seconds on initial connect to myplex
+                (default config.TIMEOUT).
+            code (str | None): Two-factor authentication code to use when logging in
+                with username and password.
             remember (bool): Remember the account token for 14 days (Default True).
 
         Attributes:
@@ -64,7 +66,7 @@ class MyPlexAccount(PlexObject):
             emailOnlyAuth (bool): If login with email only is enabled.
             experimentalFeatures (bool): If experimental features are enabled.
             friendlyName (str): Your account full name.
-            entitlements (List<str>): List of devices your allowed to use with this account.
+            entitlements (list[str]): List of devices your allowed to use with this account.
             guest (bool): If the account is a Plex Home guest user.
             hasPassword (bool): If the account has a password.
             home (bool): If the account is a Plex Home user.
@@ -91,11 +93,11 @@ class MyPlexAccount(PlexObject):
             protected (bool): If the account has a Plex Home PIN enabled.
             rememberExpiresAt (datetime): Date the token expires.
             restricted (bool): If the account is a Plex Home managed user.
-            roles: (List<str>) Lit of account roles. Plexpass membership listed here.
-            scrobbleTypes (List<int>): Unknown.
+            roles (list[str]): List of account roles. Plexpass membership listed here.
+            scrobbleTypes (list[int]): Unknown.
             subscriptionActive (bool): If the account's Plex Pass subscription is active.
             subscriptionDescription (str): Description of the Plex Pass subscription.
-            subscriptionFeatures: (List<str>) List of features allowed on your Plex Pass subscription.
+            subscriptionFeatures (list[str]): List of features allowed on your Plex Pass subscription.
             subscriptionPaymentService (str): Payment service used for your Plex Pass subscription.
             subscriptionPlan (str): Name of Plex Pass subscription plan.
             subscriptionStatus (str): String representation of ``subscriptionActive``.
@@ -286,8 +288,8 @@ class MyPlexAccount(PlexObject):
         """ Returns the :class:`~plexapi.myplex.MyPlexDevice` that matches the name specified.
 
             Parameters:
-                name (str): Name to match against.
-                clientId (str): clientIdentifier to match against.
+                name (str | None): Name to match against.
+                clientId (str | None): clientIdentifier to match against.
         """
         for device in self.devices():
             if (name and device.name.lower() == name.lower() or device.clientIdentifier == clientId):
@@ -338,20 +340,22 @@ class MyPlexAccount(PlexObject):
         """ Share library content with the specified user.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexUser`): `MyPlexUser` object, username, or email
+                user (plexapi.myplex.MyPlexUser | str): `MyPlexUser` object, username, or email
                     of the user to be added.
-                server (:class:`~plexapi.server.PlexServer`): `PlexServer` object, or machineIdentifier
+                server (plexapi.server.PlexServer | str): `PlexServer` object, or machineIdentifier
                     containing the library sections to share.
-                sections (List<:class:`~plexapi.library.LibrarySection`>): List of `LibrarySection` objects, or names
+                sections (list[plexapi.library.LibrarySection | str] | None): List of `LibrarySection` objects, or names
                     to be shared (default None). `sections` must be defined in order to update shared libraries.
-                allowSync (Bool): Set True to allow user to sync content.
-                allowCameraUpload (Bool): Set True to allow user to upload photos.
-                allowChannels (Bool): Set True to allow user to utilize installed channels.
-                filterMovies (Dict): Dict containing key 'contentRating' and/or 'label' each set to a list of
-                    values to be filtered. ex: `{'contentRating':['G'], 'label':['foo']}`
-                filterTelevision (Dict): Dict containing key 'contentRating' and/or 'label' each set to a list of
-                    values to be filtered. ex: `{'contentRating':['G'], 'label':['foo']}`
-                filterMusic (Dict): Dict containing key 'label' set to a list of values to be filtered.
+                allowSync (bool): Set True to allow user to sync content.
+                allowCameraUpload (bool): Set True to allow user to upload photos.
+                allowChannels (bool): Set True to allow user to utilize installed channels.
+                filterMovies (dict[str, list[str]] | None): Dict containing key 'contentRating' and/or
+                    'label' each set to a list of values to be filtered.
+                    ex: `{'contentRating':['G'], 'label':['foo']}`
+                filterTelevision (dict[str, list[str]] | None): Dict containing key 'contentRating' and/or
+                    'label' each set to a list of values to be filtered.
+                    ex: `{'contentRating':['G'], 'label':['foo']}`
+                filterMusic (dict[str, list[str]] | None): Dict containing key 'label' set to a list of values to be filtered.
                     ex: `{'label':['foo']}`
         """
         username = user.username if isinstance(user, MyPlexUser) else user
@@ -378,20 +382,22 @@ class MyPlexAccount(PlexObject):
         """ Share library content with the specified user.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexUser`): `MyPlexUser` object, username, or email
+                user (plexapi.myplex.MyPlexUser | str): `MyPlexUser` object, username, or email
                     of the user to be added.
-                server (:class:`~plexapi.server.PlexServer`): `PlexServer` object, or machineIdentifier
+                server (plexapi.server.PlexServer | str): `PlexServer` object, or machineIdentifier
                     containing the library sections to share.
-                sections (List<:class:`~plexapi.library.LibrarySection`>): List of `LibrarySection` objects, or names
+                sections (list[plexapi.library.LibrarySection | str] | None): List of `LibrarySection` objects, or names
                     to be shared (default None). `sections` must be defined in order to update shared libraries.
-                allowSync (Bool): Set True to allow user to sync content.
-                allowCameraUpload (Bool): Set True to allow user to upload photos.
-                allowChannels (Bool): Set True to allow user to utilize installed channels.
-                filterMovies (Dict): Dict containing key 'contentRating' and/or 'label' each set to a list of
-                    values to be filtered. ex: `{'contentRating':['G'], 'label':['foo']}`
-                filterTelevision (Dict): Dict containing key 'contentRating' and/or 'label' each set to a list of
-                    values to be filtered. ex: `{'contentRating':['G'], 'label':['foo']}`
-                filterMusic (Dict): Dict containing key 'label' set to a list of values to be filtered.
+                allowSync (bool): Set True to allow user to sync content.
+                allowCameraUpload (bool): Set True to allow user to upload photos.
+                allowChannels (bool): Set True to allow user to utilize installed channels.
+                filterMovies (dict[str, list[str]] | None): Dict containing key 'contentRating' and/or
+                    'label' each set to a list of values to be filtered.
+                    ex: `{'contentRating':['G'], 'label':['foo']}`
+                filterTelevision (dict[str, list[str]] | None): Dict containing key 'contentRating' and/or
+                    'label' each set to a list of values to be filtered.
+                    ex: `{'contentRating':['G'], 'label':['foo']}`
+                filterMusic (dict[str, list[str]] | None): Dict containing key 'label' set to a list of values to be filtered.
                     ex: `{'label':['foo']}`
         """
         machineId = server.machineIdentifier if isinstance(server, PlexServer) else server
@@ -427,20 +433,22 @@ class MyPlexAccount(PlexObject):
         """ Share library content with the specified user.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexUser`): `MyPlexUser` object, username, or email
+                user (plexapi.myplex.MyPlexUser | str): `MyPlexUser` object, username, or email
                     of the user to be added.
-                server (:class:`~plexapi.server.PlexServer`): `PlexServer` object, or machineIdentifier
+                server (plexapi.server.PlexServer | str): `PlexServer` object, or machineIdentifier
                     containing the library sections to share.
-                sections (List<:class:`~plexapi.library.LibrarySection`>): List of `LibrarySection` objects, or names
+                sections (list[plexapi.library.LibrarySection | str] | None): List of `LibrarySection` objects, or names
                     to be shared (default None). `sections` must be defined in order to update shared libraries.
-                allowSync (Bool): Set True to allow user to sync content.
-                allowCameraUpload (Bool): Set True to allow user to upload photos.
-                allowChannels (Bool): Set True to allow user to utilize installed channels.
-                filterMovies (Dict): Dict containing key 'contentRating' and/or 'label' each set to a list of
-                    values to be filtered. ex: `{'contentRating':['G'], 'label':['foo']}`
-                filterTelevision (Dict): Dict containing key 'contentRating' and/or 'label' each set to a list of
-                    values to be filtered. ex: `{'contentRating':['G'], 'label':['foo']}`
-                filterMusic (Dict): Dict containing key 'label' set to a list of values to be filtered.
+                allowSync (bool): Set True to allow user to sync content.
+                allowCameraUpload (bool): Set True to allow user to upload photos.
+                allowChannels (bool): Set True to allow user to utilize installed channels.
+                filterMovies (dict[str, list[str]] | None): Dict containing key 'contentRating' and/or
+                    'label' each set to a list of values to be filtered.
+                    ex: `{'contentRating':['G'], 'label':['foo']}`
+                filterTelevision (dict[str, list[str]] | None): Dict containing key 'contentRating' and/or
+                    'label' each set to a list of values to be filtered.
+                    ex: `{'contentRating':['G'], 'label':['foo']}`
+                filterMusic (dict[str, list[str]] | None): Dict containing key 'label' set to a list of values to be filtered.
                     ex: `{'label':['foo']}`
         """
         headers = {'Content-Type': 'application/json'}
@@ -479,7 +487,7 @@ class MyPlexAccount(PlexObject):
         """ Remove the specified user from your friends.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexUser` or str): :class:`~plexapi.myplex.MyPlexUser`,
+                user (plexapi.myplex.MyPlexUser | str): :class:`~plexapi.myplex.MyPlexUser`,
                     username, or email of the user to be removed.
         """
         user = user if isinstance(user, MyPlexUser) else self.user(user)
@@ -490,7 +498,7 @@ class MyPlexAccount(PlexObject):
         """ Remove the specified user from your home users.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexUser` or str): :class:`~plexapi.myplex.MyPlexUser`,
+                user (plexapi.myplex.MyPlexUser | str): :class:`~plexapi.myplex.MyPlexUser`,
                     username, or email of the user to be removed.
         """
         user = user if isinstance(user, MyPlexUser) else self.user(user)
@@ -501,9 +509,9 @@ class MyPlexAccount(PlexObject):
         """ Returns a new :class:`~plexapi.myplex.MyPlexAccount` object switched to the given home user.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexUser` or str): :class:`~plexapi.myplex.MyPlexUser`,
+                user (plexapi.myplex.MyPlexUser | str): :class:`~plexapi.myplex.MyPlexUser`,
                     username, or email of the home user to switch to.
-                pin (str): PIN for the home user (required if the home user has a PIN set).
+                pin (str | None): PIN for the home user (required if the home user has a PIN set).
 
             Example:
 
@@ -530,7 +538,7 @@ class MyPlexAccount(PlexObject):
 
             Parameters:
                 newPin (str): New PIN to set for the account.
-                currentPin (str): Current PIN for the account (required to change the PIN).
+                currentPin (str | None): Current PIN for the account (required to change the PIN).
         """
         url = self.HOMEUSER.format(userId=self.id)
         params = {'pin': newPin}
@@ -550,7 +558,7 @@ class MyPlexAccount(PlexObject):
         """ Set a new Plex Home PIN for a managed home user. This must be done from the Plex Home admin account.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexUser` or str): :class:`~plexapi.myplex.MyPlexUser`
+                user (plexapi.myplex.MyPlexUser | str): :class:`~plexapi.myplex.MyPlexUser`
                     or username of the managed home user.
                 newPin (str): New PIN to set for the managed home user.
         """
@@ -563,7 +571,7 @@ class MyPlexAccount(PlexObject):
         """ Remove the Plex Home PIN for a managed home user. This must be done from the Plex Home admin account.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexUser` or str): :class:`~plexapi.myplex.MyPlexUser`
+                user (plexapi.myplex.MyPlexUser | str): :class:`~plexapi.myplex.MyPlexUser`
                     or username of the managed home user.
         """
         user = user if isinstance(user, MyPlexUser) else self.user(user)
@@ -575,7 +583,7 @@ class MyPlexAccount(PlexObject):
         """ Accept a pending friend invite from the specified user.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexInvite` or str): :class:`~plexapi.myplex.MyPlexInvite`,
+                user (plexapi.myplex.MyPlexInvite | str): :class:`~plexapi.myplex.MyPlexInvite`,
                     username, or email of the friend invite to accept.
         """
         invite = user if isinstance(user, MyPlexInvite) else self.pendingInvite(user, includeSent=False)
@@ -591,7 +599,7 @@ class MyPlexAccount(PlexObject):
         """ Cancel a pending firend invite for the specified user.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexInvite` or str): :class:`~plexapi.myplex.MyPlexInvite`,
+                user (plexapi.myplex.MyPlexInvite | str): :class:`~plexapi.myplex.MyPlexInvite`,
                     username, or email of the friend invite to cancel.
         """
         invite = user if isinstance(user, MyPlexInvite) else self.pendingInvite(user, includeReceived=False)
@@ -608,21 +616,23 @@ class MyPlexAccount(PlexObject):
         """ Update the specified user's share settings.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexUser`): `MyPlexUser` object, username, or email
+                user (plexapi.myplex.MyPlexUser | str): `MyPlexUser` object, username, or email
                     of the user to be updated.
-                server (:class:`~plexapi.server.PlexServer`): `PlexServer` object, or machineIdentifier
+                server (plexapi.server.PlexServer | str): `PlexServer` object, or machineIdentifier
                     containing the library sections to share.
-                sections (List<:class:`~plexapi.library.LibrarySection`>): List of `LibrarySection` objects, or names
+                sections (list[plexapi.library.LibrarySection | str] | None): List of `LibrarySection` objects, or names
                     to be shared (default None). `sections` must be defined in order to update shared libraries.
-                removeSections (Bool): Set True to remove all shares. Supersedes sections.
-                allowSync (Bool): Set True to allow user to sync content.
-                allowCameraUpload (Bool): Set True to allow user to upload photos.
-                allowChannels (Bool): Set True to allow user to utilize installed channels.
-                filterMovies (Dict): Dict containing key 'contentRating' and/or 'label' each set to a list of
-                    values to be filtered. ex: `{'contentRating':['G'], 'label':['foo']}`
-                filterTelevision (Dict): Dict containing key 'contentRating' and/or 'label' each set to a list of
-                    values to be filtered. ex: `{'contentRating':['G'], 'label':['foo']}`
-                filterMusic (Dict): Dict containing key 'label' set to a list of values to be filtered.
+                removeSections (bool): Set True to remove all shares. Supersedes sections.
+                allowSync (bool | None): Set True to allow user to sync content.
+                allowCameraUpload (bool | None): Set True to allow user to upload photos.
+                allowChannels (bool | None): Set True to allow user to utilize installed channels.
+                filterMovies (dict[str, list[str]] | None): Dict containing key 'contentRating' and/or
+                    'label' each set to a list of values to be filtered.
+                    ex: `{'contentRating':['G'], 'label':['foo']}`
+                filterTelevision (dict[str, list[str]] | None): Dict containing key 'contentRating' and/or
+                    'label' each set to a list of values to be filtered.
+                    ex: `{'contentRating':['G'], 'label':['foo']}`
+                filterMusic (dict[str, list[str]] | None): Dict containing key 'label' set to a list of values to be filtered.
                     ex: `{'label':['foo']}`
         """
         # Update friend servers
@@ -802,8 +812,8 @@ class MyPlexAccount(PlexObject):
         """ Returns an instance of :class:`~plexapi.sync.SyncList` for specified client.
 
             Parameters:
-                client (:class:`~plexapi.myplex.MyPlexDevice`): a client to query SyncItems for.
-                clientId (str): an identifier of a client to query SyncItems for.
+                client (plexapi.myplex.MyPlexDevice | None): a client to query SyncItems for.
+                clientId (str | None): an identifier of a client to query SyncItems for.
 
             If both `client` and `clientId` provided the client would be preferred.
             If neither `client` nor `clientId` provided the clientId would be set to current clients's identifier.
@@ -822,19 +832,19 @@ class MyPlexAccount(PlexObject):
             objects, e.g. :func:`~plexapi.video.Video.sync`, :func:`~plexapi.audio.Audio.sync`.
 
             Parameters:
-                client (:class:`~plexapi.myplex.MyPlexDevice`): a client for which you need to add SyncItem to.
-                clientId (str): an identifier of a client for which you need to add SyncItem to.
-                sync_item (:class:`~plexapi.sync.SyncItem`): prepared SyncItem object with all fields set.
+                client (plexapi.myplex.MyPlexDevice | None): a client for which you need to add SyncItem to.
+                clientId (str | None): an identifier of a client for which you need to add SyncItem to.
+                sync_item (plexapi.sync.SyncItem): prepared SyncItem object with all fields set.
 
             If both `client` and `clientId` provided the client would be preferred.
             If neither `client` nor `clientId` provided the clientId would be set to current clients's identifier.
 
             Returns:
-                :class:`~plexapi.sync.SyncItem`: an instance of created syncItem.
+                plexapi.sync.SyncItem: an instance of created syncItem.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: When client with provided clientId wasn't found.
-                :exc:`~plexapi.exceptions.BadRequest`: Provided client doesn't provides `sync-target`.
+                plexapi.exceptions.BadRequest: When client with provided clientId wasn't found.
+                plexapi.exceptions.BadRequest: Provided client doesn't provides `sync-target`.
         """
         if not client and not clientId:
             clientId = X_PLEX_IDENTIFIER
@@ -892,8 +902,8 @@ class MyPlexAccount(PlexObject):
         """ Get Play History for all library sections on all servers for the owner.
 
             Parameters:
-                maxresults (int): Only return the specified number of results (optional).
-                mindate (datetime): Min datetime to return results from.
+                maxresults (int | None): Only return the specified number of results.
+                mindate (datetime | None): Min datetime to return results from.
         """
         servers = [x for x in self.resources() if x.provides == 'server' and x.owned]
         hist = []
@@ -927,13 +937,13 @@ class MyPlexAccount(PlexObject):
             search for the media using the guid.
 
             Parameters:
-                filter (str, optional): 'available' or 'released' to only return items that are available or released,
+                filter (str | None): 'available' or 'released' to only return items that are available or released,
                     otherwise return all items.
-                sort (str, optional): In the format ``field:dir``. Available fields are ``watchlistedAt`` (Added At),
+                sort (str | None): In the format ``field:dir``. Available fields are ``watchlistedAt`` (Added At),
                     ``titleSort`` (Title), ``originallyAvailableAt`` (Release Date), or ``rating`` (Critic Rating).
                     ``dir`` can be ``asc`` or ``desc``.
-                libtype (str, optional): 'movie' or 'show' to only return movies or shows, otherwise return all items.
-                maxresults (int, optional): Only return the specified number of results.
+                libtype (str | None): 'movie' or 'show' to only return movies or shows, otherwise return all items.
+                maxresults (int | None): Only return the specified number of results.
                 **kwargs (dict): Additional custom filters to apply to the search results.
 
 
@@ -970,8 +980,9 @@ class MyPlexAccount(PlexObject):
         """ Returns True if the item is on the user's watchlist.
 
             Parameters:
-                item (:class:`~plexapi.video.Movie` or :class:`~plexapi.video.Show`): Item to check
-                    if it is on the user's watchlist.
+                item (plexapi.base.PlexObject): Item to check if it is on the user's
+                    watchlist, typically a :class:`~plexapi.video.Movie` or
+                    :class:`~plexapi.video.Show` from searchDiscover().
         """
         return bool(self.userState(item).watchlistedAt)
 
@@ -979,11 +990,11 @@ class MyPlexAccount(PlexObject):
         """ Add media items to the user's watchlist
 
             Parameters:
-                items (List): List of :class:`~plexapi.video.Movie` or :class:`~plexapi.video.Show`
+                items (list[plexapi.base.PlexObject]): List of :class:`~plexapi.video.Movie` or :class:`~plexapi.video.Show`
                     objects to be added to the watchlist.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: When trying to add invalid or existing
+                plexapi.exceptions.BadRequest: When trying to add invalid or existing
                     media to the watchlist.
         """
         if not isinstance(items, list):
@@ -1000,11 +1011,11 @@ class MyPlexAccount(PlexObject):
         """ Remove media items from the user's watchlist
 
             Parameters:
-                items (List): List of :class:`~plexapi.video.Movie` or :class:`~plexapi.video.Show`
+                items (list[plexapi.base.PlexObject]): List of :class:`~plexapi.video.Movie` or :class:`~plexapi.video.Show`
                     objects to be added to the watchlist.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: When trying to remove invalid or non-existing
+                plexapi.exceptions.BadRequest: When trying to remove invalid or non-existing
                     media to the watchlist.
         """
         if not isinstance(items, list):
@@ -1021,7 +1032,10 @@ class MyPlexAccount(PlexObject):
         """ Returns a :class:`~plexapi.myplex.UserState` object for the specified item.
 
             Parameters:
-                item (:class:`~plexapi.video.Movie` or :class:`~plexapi.video.Show`): Item to return the user state.
+                item (plexapi.base.PlexObject): Item to return the user state for,
+                    typically a :class:`~plexapi.video.Movie` or :class:`~plexapi.video.Show`
+                    from searchDiscover(). Can also be an item from the Plex Movie or
+                    Plex TV Series agent.
         """
         ratingKey = item.guid.rsplit('/', 1)[-1]
         data = self.query(f"{self.METADATA}/library/metadata/{ratingKey}/userState")
@@ -1031,10 +1045,11 @@ class MyPlexAccount(PlexObject):
         """ Return True if the item is played on Discover.
 
             Parameters:
-                item (:class:`~plexapi.video.Movie`,
-                :class:`~plexapi.video.Show`, :class:`~plexapi.video.Season` or
-                :class:`~plexapi.video.Episode`): Object from searchDiscover().
-                Can be also result from Plex Movie or Plex TV Series agent.
+                item (plexapi.base.PlexObject): Object to check, typically a
+                    :class:`~plexapi.video.Movie` or :class:`~plexapi.video.Show`
+                    from searchDiscover() or its :class:`~plexapi.video.Season`
+                    and :class:`~plexapi.video.Episode` items. Can also be an
+                    item from the Plex Movie or Plex TV Series agent.
         """
         userState = self.userState(item)
         return bool(userState.viewCount > 0) if userState.viewCount else False
@@ -1043,10 +1058,11 @@ class MyPlexAccount(PlexObject):
         """ Mark the Plex object as played on Discover.
 
             Parameters:
-                item (:class:`~plexapi.video.Movie`,
-                :class:`~plexapi.video.Show`, :class:`~plexapi.video.Season` or
-                :class:`~plexapi.video.Episode`): Object from searchDiscover().
-                Can be also result from Plex Movie or Plex TV Series agent.
+                item (plexapi.base.PlexObject): Object to mark, typically a
+                    :class:`~plexapi.video.Movie` or :class:`~plexapi.video.Show`
+                    from searchDiscover() or its :class:`~plexapi.video.Season`
+                    and :class:`~plexapi.video.Episode` items. Can also be an
+                    item from the Plex Movie or Plex TV Series agent.
         """
         key = f'{self.METADATA}/actions/scrobble'
         ratingKey = item.guid.rsplit('/', 1)[-1]
@@ -1058,10 +1074,11 @@ class MyPlexAccount(PlexObject):
         """ Mark the Plex object as unplayed on Discover.
 
             Parameters:
-                item (:class:`~plexapi.video.Movie`,
-                :class:`~plexapi.video.Show`, :class:`~plexapi.video.Season` or
-                :class:`~plexapi.video.Episode`): Object from searchDiscover().
-                Can be also result from Plex Movie or Plex TV Series agent.
+                item (plexapi.base.PlexObject): Object to mark, typically a
+                    :class:`~plexapi.video.Movie` or :class:`~plexapi.video.Show`
+                    from searchDiscover() or its :class:`~plexapi.video.Season`
+                    and :class:`~plexapi.video.Episode` items. Can also be an
+                    item from the Plex Movie or Plex TV Series agent.
         """
         key = f'{self.METADATA}/actions/unscrobble'
         ratingKey = item.guid.rsplit('/', 1)[-1]
@@ -1075,9 +1092,9 @@ class MyPlexAccount(PlexObject):
 
             Parameters:
                 query (str): Search query.
-                limit (int, optional): Limit to the specified number of results. Default 30.
-                libtype (str, optional): 'movie' or 'show' to only return movies or shows, otherwise return all items.
-                providers (str, optional): 'discover' for default behavior
+                limit (int | None): Limit to the specified number of results. Default 30.
+                libtype (str | None): 'movie' or 'show' to only return movies or shows, otherwise return all items.
+                providers (str | None): 'discover' for default behavior
                     or 'discover,PLEXAVOD' to also include the Plex ad-suported video service
                     or 'discover,PLEXAVOD,PLEXTVOD' to also include the Plex video rental service
         """
@@ -1216,7 +1233,7 @@ class MyPlexUser(PlexObject):
             protected (False): Unknown (possibly SSL enabled?).
             recommendationsPlaylistId (str): Unknown.
             restricted (str): Unknown.
-            servers (List<:class:`~plexapi.myplex.<MyPlexServerShare`>)): Servers shared with the user.
+            servers (list[plexapi.myplex.MyPlexServerShare]): Servers shared with the user.
             thumb (str): Link to the users avatar.
             title (str): Seems to be an alias for username.
             username (str): User's username.
@@ -1274,8 +1291,8 @@ class MyPlexUser(PlexObject):
     def history(self, maxresults=None, mindate=None):
         """ Get all Play History for a user in all shared servers.
             Parameters:
-                maxresults (int): Only return the specified number of results (optional).
-                mindate (datetime): Min datetime to return results from.
+                maxresults (int | None): Only return the specified number of results.
+                mindate (datetime | None): Min datetime to return results from.
         """
         hist = []
         for server in self.servers:
@@ -1295,7 +1312,7 @@ class MyPlexInvite(PlexObject):
             home (bool): True or False if the user is invited to a Plex Home.
             id (int): User's Plex account ID.
             server (bool): True or False if the user is invited to any servers.
-            servers (List<:class:`~plexapi.myplex.<MyPlexServerShare`>)): Servers shared with the user.
+            servers (list[plexapi.myplex.MyPlexServerShare]): Servers shared with the user.
             thumb (str): Link to the users avatar.
             username (str): User's username.
     """
@@ -1350,8 +1367,8 @@ class Section(PlexObject):
     def history(self, maxresults=None, mindate=None):
         """ Get all Play History for a user for this section in this shared server.
             Parameters:
-                maxresults (int): Only return the specified number of results (optional).
-                mindate (datetime): Min datetime to return results from.
+                maxresults (int | None): Only return the specified number of results.
+                mindate (datetime | None): Min datetime to return results from.
         """
         server = self._server._server.resource(self._server.name).connect()
         return server.history(maxresults=maxresults, mindate=mindate,
@@ -1410,8 +1427,8 @@ class MyPlexServerShare(PlexObject):
     def history(self, maxresults=9999999, mindate=None):
         """ Get all Play History for a user in this shared server.
             Parameters:
-                maxresults (int): Only return the specified number of results (optional).
-                mindate (datetime): Min datetime to return results from.
+                maxresults (int): Only return the specified number of results.
+                mindate (datetime | None): Min datetime to return results from.
         """
         server = self._server.resource(self.name).connect()
         return server.history(maxresults=maxresults, mindate=mindate, accountID=self.accountID)
@@ -1502,12 +1519,18 @@ class MyPlexResource(PlexObject):
             Default behavior will prioritize local connections before remote or relay and HTTPS before HTTP.
 
             Parameters:
-                ssl (bool, optional): Set True to only connect to HTTPS connections. Set False to
+                ssl (bool | None): Set True to only connect to HTTPS connections. Set False to
                     only connect to HTTP connections. Set None (default) to connect to any
                     HTTP or HTTPS connection.
-                ipv6 (bool, optional): Set True to only connect to IPv6 connections. Set False to
+                ipv6 (bool | None): Set True to only connect to IPv6 connections. Set False to
                     only connect to IPv4 connections. Set None (default) to connect to any
                     IPv4 or IPv6 connection.
+                locations (list[str] | None): Ordered list of location types to use
+                    (default ``['local', 'remote', 'relay']``).
+                schemes (list[str] | None): Ordered list of connection schemes to use
+                    (default ``['https', 'http']``).
+                ipvs (list[str] | None): Ordered list of IP versions to use
+                    (default ``['ipv4', 'ipv6']``).
         """
         if locations is None:
             locations = self.DEFAULT_LOCATION_ORDER[:]
@@ -1576,16 +1599,22 @@ class MyPlexResource(PlexObject):
             assuming at least one connection was successful, the PlexServer object is built and returned.
 
             Parameters:
-                ssl (bool, optional): Set True to only connect to HTTPS connections. Set False to
+                ssl (bool | None): Set True to only connect to HTTPS connections. Set False to
                     only connect to HTTP connections. Set None (default) to connect to any
                     HTTP or HTTPS connection.
-                ipv6 (bool, optional): Set True to only connect to IPv6 connections. Set False to
+                ipv6 (bool | None): Set True to only connect to IPv6 connections. Set False to
                     only connect to IPv4 connections. Set None (default) to connect to any
                     IPv4 or IPv6 connection.
-                timeout (int, optional): The timeout in seconds to attempt each connection.
+                timeout (int | None): The timeout in seconds to attempt each connection.
+                locations (list[str] | None): Ordered list of location types to use
+                    (default ``['local', 'remote', 'relay']``).
+                schemes (list[str] | None): Ordered list of connection schemes to use
+                    (default ``['https', 'http']``).
+                ipvs (list[str] | None): Ordered list of IP versions to use
+                    (default ``['ipv4', 'ipv6']``).
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: When unable to connect to any addresses for this resource.
+                plexapi.exceptions.NotFound: When unable to connect to any addresses for this resource.
         """
         if locations is None:
             locations = self.DEFAULT_LOCATION_ORDER[:]
@@ -1651,7 +1680,7 @@ class MyPlexDevice(PlexObject):
             platform (str): OS the resource is running (Linux, Windows, Chrome, etc.)
             platformVersion (str): Version of the platform.
             product (str): Plex product (Plex Media Server, Plex for iOS, Plex Web, etc.)
-            productVersion (string): Version of the product.
+            productVersion (str): Version of the product.
             provides (str): List of services this resource provides (client, controller,
                 sync-target, player, pubsub-player).
             publicAddress (str): Public IP address.
@@ -1696,7 +1725,7 @@ class MyPlexDevice(PlexObject):
             at least one connection was successful, the PlexClient object is built and returned.
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: When unable to connect to any addresses for this device.
+                plexapi.exceptions.NotFound: When unable to connect to any addresses for this device.
         """
         cls = PlexServer if 'server' in self.provides else PlexClient
         listargs = [[cls, url, self.token, self._server._session, timeout] for url in self.connections]
@@ -1713,7 +1742,7 @@ class MyPlexDevice(PlexObject):
         """ Returns an instance of :class:`~plexapi.sync.SyncList` for current device.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: when the device doesn't provides `sync-target`.
+                plexapi.exceptions.BadRequest: when the device doesn't provides `sync-target`.
         """
         if 'sync-target' not in self.provides:
             raise BadRequest('Requested syncList for device which do not provides sync-target')
@@ -1742,11 +1771,11 @@ class MyPlexPinLogin:
           token or ``None`` if the login expired.
 
         Parameters:
-            session (requests.Session, optional): Use your own session object if you want to
+            session (requests.Session | None): Use your own session object if you want to
                 cache the http responses from Plex.
-            requestTimeout (int, optional): Timeout in seconds on initial connect to plex.tv (default config.TIMEOUT).
-            headers (dict, optional): A dict of X-Plex headers to send with requests.
-            oauth (bool, optional): True to use Plex OAuth instead of PIN login.
+            requestTimeout (int | None): Timeout in seconds on initial connect to plex.tv (default config.TIMEOUT).
+            headers (dict | None): A dict of X-Plex headers to send with requests.
+            oauth (bool | None): True to use Plex OAuth instead of PIN login.
 
         Attributes:
             PINS (str): 'https://plex.tv/api/v2/pins'
@@ -1805,7 +1834,7 @@ class MyPlexPinLogin:
         """ Return the Plex OAuth url for login.
 
             Parameters:
-                forwardUrl (str, optional): The url to redirect the client to after login.
+                forwardUrl (str | None): The url to redirect the client to after login.
         """
         if not self._oauth:
             raise BadRequest('Must use "MyPlexPinLogin(oauth=True)" for Plex OAuth login.')
@@ -1830,12 +1859,12 @@ class MyPlexPinLogin:
         """ Starts the thread which monitors the PIN login state.
 
             Parameters:
-                callback (Callable[str], optional): Callback called with the received authentication token.
-                timeout (int, optional): Timeout in seconds to wait for user login. Default 120 seconds.
+                callback (Callable[[str], None] | None): Callback called with the received authentication token.
+                timeout (int | None): Timeout in seconds to wait for user login. Default 120 seconds.
 
             Raises:
-                :exc:`RuntimeError`: If the thread is already running.
-                :exc:`RuntimeError`: If the PIN login for the current PIN has expired.
+                RuntimeError: If the thread is already running.
+                RuntimeError: If the PIN login for the current PIN has expired.
         """
         if self._thread and not self._abort:
             raise RuntimeError('MyPlexPinLogin thread is already running')
@@ -1994,17 +2023,17 @@ class MyPlexJWTLogin:
           token or ``None`` if the login expired.
 
         Parameters:
-            session (requests.Session, optional): Use your own session object if you want to
+            session (requests.Session | None): Use your own session object if you want to
                 cache the http responses from Plex.
-            requestTimeout (int, optional): Timeout in seconds on initial connect to plex.tv (default config.TIMEOUT).
-            headers (dict, optional): A dict of X-Plex headers to send with requests.
-            oauth (bool, optional): True to use Plex OAuth instead of PIN login.
-            token (str, optional): Plex token only required to register the device initially if not using OAuth.
-            jwtToken (str, optional): Existing Plex JWT to verify or refresh.
-            keypair (tuple[str|bytes], optional): A tuple of the full file paths (str) to the ED25519 private and public
-                key pair or the raw keys themselves (bytes) to use for signing the JWT.
+            requestTimeout (int | None): Timeout in seconds on initial connect to plex.tv (default config.TIMEOUT).
+            headers (dict | None): A dict of X-Plex headers to send with requests.
+            oauth (bool | None): True to use Plex OAuth instead of PIN login.
+            token (str | None): Plex token only required to register the device initially if not using OAuth.
+            jwtToken (str | None): Existing Plex JWT to verify or refresh.
+            keypair (tuple[str | bytes | None]): A tuple of the full file paths (str) to the ED25519
+                private and public key pair or the raw keys themselves (bytes) to use for signing the JWT.
                 Use :func:`~plexapi.myplex.MyPlexJWTLogin.generateKeypair` to generate a new keypair if not provided.
-            scope (list[str], optional): List of scopes to request in the new token.
+            scope (list[str] | None): List of scopes to request in the new token.
                 Default is all available scopes.
 
         Attributes:
@@ -2102,7 +2131,7 @@ class MyPlexJWTLogin:
                 overwrite (bool): Set to True to overwrite existing keypair files. Default is False.
 
             Raises:
-                :exc:`FileExistsError`: when keypair files already exist and overwrite is False.
+                FileExistsError: when keypair files already exist and overwrite is False.
         """
         if not cryptography:
             log.warning('Cryptography package is not installed, cannot generate ED25519 keypair')
@@ -2260,7 +2289,7 @@ class MyPlexJWTLogin:
             This must be done once if OAuth was not used before the Plex JWT can be refreshed.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: when token or keypair is missing.
+                plexapi.exceptions.BadRequest: when token or keypair is missing.
         """
         if not self._token:
             raise BadRequest('Plex token is required to register device.')
@@ -2278,8 +2307,8 @@ class MyPlexJWTLogin:
                 str: The new Plex JWT.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: when keypair is missing.
-                :exc:`~plexapi.exceptions.BadRequest`: when the newly obtained JWT cannot be verified.
+                plexapi.exceptions.BadRequest: when keypair is missing.
+                plexapi.exceptions.BadRequest: when the newly obtained JWT cannot be verified.
         """
         if not self._privateKey or not self._publicKey:
             raise BadRequest('ED25519 private and public keys are required to refresh JWT.')
@@ -2323,7 +2352,7 @@ class MyPlexJWTLogin:
         """ Return the Plex OAuth url for login.
 
             Parameters:
-                forwardUrl (str, optional): The url to redirect the client to after login.
+                forwardUrl (str | None): The url to redirect the client to after login.
         """
         if not self._oauth:
             raise BadRequest('Must use "MyPlexJWTLogin(oauth=True)" for Plex OAuth login.')
@@ -2348,12 +2377,12 @@ class MyPlexJWTLogin:
         """ Starts the thread which monitors the PIN login state.
 
             Parameters:
-                callback (Callable[str], optional): Callback called with the received authentication token.
-                timeout (int, optional): Timeout in seconds to wait for user login. Default 120 seconds.
+                callback (Callable[[str], None] | None): Callback called with the received authentication token.
+                timeout (int | None): Timeout in seconds to wait for user login. Default 120 seconds.
 
             Raises:
-                :exc:`RuntimeError`: If the thread is already running.
-                :exc:`RuntimeError`: If the PIN login for the current PIN has expired.
+                RuntimeError: If the thread is already running.
+                RuntimeError: If the PIN login for the current PIN has expired.
         """
         if self._thread and not self._abort:
             raise RuntimeError('MyPlexJWTLogin thread is already running')
@@ -2505,7 +2534,7 @@ def _connect(cls, url, token, session, timeout, results, i, job_is_done_event=No
             timeout (int): timeout which should be passed as `baseurl` argument to cls.__init__()
             results (list): pre-filled list for results
             i (int): index of current job, should be less than len(results)
-            job_is_done_event (:class:`~threading.Event`): is X_PLEX_ENABLE_FAST_CONNECT is True then the
+            job_is_done_event (threading.Event | None): is X_PLEX_ENABLE_FAST_CONNECT is True then the
                   event would be set as soon the connection is established
     """
     starttime = time.time()
@@ -2559,7 +2588,7 @@ class AccountOptOut(PlexObject):
                 option (str): see CHOICES
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: ``option`` str not found in CHOICES.
+                plexapi.exceptions.NotFound: ``option`` str not found in CHOICES.
         """
         if option not in self.CHOICES:
             raise NotFound(f'{option} not found in available choices: {self.CHOICES}')
@@ -2580,7 +2609,7 @@ class AccountOptOut(PlexObject):
         """ Sets the Online Media Source to "Disabled for Managed Users".
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: When trying to opt out music.
+                plexapi.exceptions.BadRequest: When trying to opt out music.
         """
         if self.key == 'tv.plex.provider.music':
             raise BadRequest(f'{self.key} does not have the option to opt out managed users.')
@@ -2626,7 +2655,7 @@ class GeoLocation(PlexObject):
             city (str): City name
             code (str): Country code
             continentCode (str): Continent code
-            coordinates (Tuple<float>): Latitude and longitude
+            coordinates (tuple[float]): Latitude and longitude
             country (str): Country name
             europeanUnionMember (bool): True if the country is a member of the European Union
             inPrivacyRestrictedCountry (bool): True if the country is privacy restricted

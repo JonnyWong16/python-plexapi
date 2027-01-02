@@ -29,7 +29,7 @@ class Library(PlexObject):
             key (str): '/library'
             identifier (str): Unknown ('com.plexapp.plugins.library').
             mediaTagVersion (str): Unknown (/system/bundle/media/flags/)
-            server (:class:`~plexapi.server.PlexServer`): PlexServer this client is connected to.
+            server (plexapi.server.PlexServer): PlexServer this client is connected to.
             title1 (str): 'Plex Library' (not sure how useful this is).
             title2 (str): Second title (this is blank on my setup).
     """
@@ -88,7 +88,7 @@ class Library(PlexObject):
                 title (str): Title of the section to return.
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: The library section title is not found on the server.
+                plexapi.exceptions.NotFound: The library section title is not found on the server.
         """
         normalized_title = title.lower().strip()
         try:
@@ -110,7 +110,7 @@ class Library(PlexObject):
                 sectionID (int): ID of the section to return.
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: The library section ID is not found on the server.
+                plexapi.exceptions.NotFound: The library section ID is not found on the server.
         """
         try:
             return self._sectionsByID[sectionID]
@@ -121,9 +121,9 @@ class Library(PlexObject):
         """ Returns a list of :class:`~plexapi.library.Hub` across all library sections.
 
             Parameters:
-                sectionID (int or str or list, optional):
+                sectionID (int | str | list[int] | None):
                     IDs of the sections to limit results or "playlists".
-                identifier (str or list, optional):
+                identifier (str | list[str] | None):
                     Names of identifiers to limit results.
                     Available on `Hub` instances as the `hubIdentifier` attribute.
                     Examples: 'home.continue' or 'home.ondeck'
@@ -235,7 +235,8 @@ class Library(PlexObject):
                 name (str): Name of the library
                 agent (str): Example com.plexapp.agents.imdb
                 type (str): movie, show, # check me
-                location (str or list): /path/to/files, ["/path/to/files", "/path/to/morefiles"]
+                scanner (str): Example com.plexapp.system; auto-detected from agent if not specified
+                location (str | list): /path/to/files, ["/path/to/files", "/path/to/morefiles"]
                 language (str): Four letter language code (e.g. en-US)
                 kwargs (dict): Advanced options should be passed as a dict. where the id is the key.
 
@@ -394,8 +395,8 @@ class Library(PlexObject):
     def history(self, maxresults=None, mindate=None):
         """ Get Play History for all library Sections for the owner.
             Parameters:
-                maxresults (int): Only return the specified number of results (optional).
-                mindate (datetime): Min datetime to return results from.
+                maxresults (int | None): Only return the specified number of results.
+                mindate (datetime | None): Min datetime to return results from.
         """
         hist = []
         for section in self.sections():
@@ -425,7 +426,7 @@ class LibrarySection(PlexObject):
             filters (bool): True if filters are available for the library section.
             key (int): Key (or ID) of this library section.
             language (str): Language represented in this section (en, xn, etc).
-            locations (List<str>): List of folder paths added to the library section.
+            locations (list[str]): List of folder paths added to the library section.
             refreshing (bool): True if this section is currently being refreshed.
             scanner (str): Internal scanner used to find media (Plex Movie Scanner, Plex Premium Music Scanner, etc.)
             thumb (str): Thumbnail image used to represent the library section.
@@ -509,9 +510,9 @@ class LibrarySection(PlexObject):
             or ``libtype='albums'`` for the total number of albums.)
 
             Parameters:
-                libtype (str, optional): The type of items to return the total number for (movie, show, season, episode,
+                libtype (str | None): The type of items to return the total number for (movie, show, season, episode,
                     artist, album, track, photoalbum). Default is the main library type.
-                includeCollections (bool, optional): True or False to include collections in the total number.
+                includeCollections (bool | None): True or False to include collections in the total number.
                     Default is True.
         """
         args = {
@@ -551,7 +552,7 @@ class LibrarySection(PlexObject):
         """ Edit a library. See :class:`~plexapi.library.Library` for example usage.
 
             Parameters:
-                agent (str, optional): The library agent.
+                agent (str | None): The library agent.
                 kwargs (dict): Dict of settings to edit.
         """
         if not agent:
@@ -576,7 +577,7 @@ class LibrarySection(PlexObject):
         """ Add a location to a library.
 
             Parameters:
-                location (str or list): A single folder path, list of paths.
+                location (str | list): A single folder path, list of paths.
 
             Example:
 
@@ -599,7 +600,7 @@ class LibrarySection(PlexObject):
         """ Remove a location from a library.
 
             Parameters:
-                location (str or list): A single folder path, list of paths.
+                location (str | list): A single folder path, list of paths.
 
             Example:
 
@@ -630,7 +631,7 @@ class LibrarySection(PlexObject):
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: The title is not found in the library.
+                plexapi.exceptions.NotFound: The title is not found in the library.
         """
         try:
             return self.search(title, limit=1, **kwargs)[0]
@@ -650,7 +651,7 @@ class LibrarySection(PlexObject):
                     IMDB ``imdb://tt0944947``, TMDB ``tmdb://1399``, TVDB ``tvdb://121361``.
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: The guid is not found in the library.
+                plexapi.exceptions.NotFound: The guid is not found in the library.
 
             Example:
 
@@ -788,7 +789,7 @@ class LibrarySection(PlexObject):
 
             Parameters:
                 field (str): The field to lock (e.g. thumb, rating, collection).
-                libtype (str, optional): The library type to lock (movie, show, season, episode,
+                libtype (str | None): The library type to lock (movie, show, season, episode,
                     artist, album, track, photoalbum, photo). Default is the main library type.
         """
         return self._lockUnlockAllField(field, libtype=libtype, locked=True)
@@ -798,7 +799,7 @@ class LibrarySection(PlexObject):
 
             Parameters:
                 field (str): The field to unlock (e.g. thumb, rating, collection).
-                libtype (str, optional): The library type to lock (movie, show, season, episode,
+                libtype (str | None): The library type to lock (movie, show, season, episode,
                     artist, album, track, photoalbum, photo). Default is the main library type.
         """
         return self._lockUnlockAllField(field, libtype=libtype, locked=False)
@@ -824,7 +825,7 @@ class LibrarySection(PlexObject):
 
             Parameters:
                 maxresults (int): Max number of items to return (default 50).
-                libtype (str, optional): The library type to filter (movie, show, season, episode,
+                libtype (str | None): The library type to filter (movie, show, season, episode,
                     artist, album, track, photoalbum, photo). Default is the main library type.
         """
         libtype = libtype or self.TYPE
@@ -852,7 +853,7 @@ class LibrarySection(PlexObject):
         """ Scan this section for new media.
 
             Parameters:
-                path (str, optional): Full path to folder to scan.
+                path (str | None): Full path to folder to scan.
         """
         key = f'/library/sections/{self.key}/refresh'
         if path is not None:
@@ -914,11 +915,11 @@ class LibrarySection(PlexObject):
         """ Returns a :class:`~plexapi.library.FilteringType` for a specified libtype.
 
             Parameters:
-                libtype (str, optional): The library type to filter (movie, show, season, episode,
+                libtype (str | None): The library type to filter (movie, show, season, episode,
                     artist, album, track, photoalbum, photo, collection).
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: Unknown libtype for this library.
+                plexapi.exceptions.NotFound: Unknown libtype for this library.
         """
         libtype = libtype or self.TYPE
         try:
@@ -940,7 +941,7 @@ class LibrarySection(PlexObject):
                     subtitleLanguage, audioLanguage, resolution).
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: Unknown fieldType for this library.
+                plexapi.exceptions.NotFound: Unknown fieldType for this library.
         """
         try:
             return next(f for f in self.fieldTypes() if f.type == fieldType)
@@ -955,7 +956,7 @@ class LibrarySection(PlexObject):
             (`screenshot <../_static/images/LibrarySection.listFilters.png>`__).
 
             Parameters:
-                libtype (str, optional): The library type to filter (movie, show, season, episode,
+                libtype (str | None): The library type to filter (movie, show, season, episode,
                     artist, album, track, photoalbum, photo, collection).
 
             Example:
@@ -974,7 +975,7 @@ class LibrarySection(PlexObject):
             (`screenshot <../_static/images/LibrarySection.listSorts.png>`__).
 
             Parameters:
-                libtype (str, optional): The library type to filter (movie, show, season, episode,
+                libtype (str | None): The library type to filter (movie, show, season, episode,
                     artist, album, track, photoalbum, photo, collection).
 
             Example:
@@ -993,7 +994,7 @@ class LibrarySection(PlexObject):
             (`screenshot <../_static/images/LibrarySection.search.png>`__).
 
             Parameters:
-                libtype (str, optional): The library type to filter (movie, show, season, episode,
+                libtype (str | None): The library type to filter (movie, show, season, episode,
                     artist, album, track, photoalbum, photo, collection).
 
             Example:
@@ -1036,12 +1037,12 @@ class LibrarySection(PlexObject):
             Parameters:
                 field (str): :class:`~plexapi.library.FilteringFilter` object,
                     or the name of the field (genre, year, contentRating, etc.).
-                libtype (str, optional): The library type to filter (movie, show, season, episode,
+                libtype (str | None): The library type to filter (movie, show, season, episode,
                     artist, album, track, photoalbum, photo, collection).
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: Invalid filter field.
-                :exc:`~plexapi.exceptions.NotFound`: Unknown filter field.
+                plexapi.exceptions.BadRequest: Invalid filter field.
+                plexapi.exceptions.NotFound: Unknown filter field.
 
             Example:
 
@@ -1304,23 +1305,23 @@ class LibrarySection(PlexObject):
             over all results on the server.
 
             Parameters:
-                title (str, optional): General string query to search for. Partial string matches are allowed.
-                sort (:class:`~plexapi.library.FilteringSort` or str or list, optional): A field to sort the results.
+                title (str | None): General string query to search for. Partial string matches are allowed.
+                sort (plexapi.library.FilteringSort | str | list | None): A field to sort the results.
                     See the details below for more info.
-                maxresults (int, optional): Only return the specified number of results.
-                libtype (str, optional): Return results of a specific type (movie, show, season, episode,
+                maxresults (int | None): Only return the specified number of results.
+                libtype (str | None): Return results of a specific type (movie, show, season, episode,
                     artist, album, track, photoalbum, photo, collection) (e.g. ``libtype='episode'`` will only
                     return :class:`~plexapi.video.Episode` objects)
-                container_start (int, optional): Default 0.
-                container_size (int, optional): Default X_PLEX_CONTAINER_SIZE in your config file.
-                limit (int, optional): Limit the number of results from the filter.
-                filters (dict, optional): A dictionary of advanced filters. See the details below for more info.
+                container_start (int | None): Default 0.
+                container_size (int | None): Default X_PLEX_CONTAINER_SIZE in your config file.
+                limit (int | None): Limit the number of results from the filter.
+                filters (dict | None): A dictionary of advanced filters. See the details below for more info.
                 **kwargs (dict): Additional custom filters to apply to the search results.
                     See the details below for more info.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: When the sort or filter is invalid.
-                :exc:`~plexapi.exceptions.NotFound`: When applying an unknown sort or filter.
+                plexapi.exceptions.BadRequest: When the sort or filter is invalid.
+                plexapi.exceptions.NotFound: When applying an unknown sort or filter.
 
             **Sorting Results**
 
@@ -1569,30 +1570,30 @@ class LibrarySection(PlexObject):
             and :func:`~plexapi.myplex.MyPlexAccount.sync` for possible exceptions.
 
             Parameters:
-                policy (:class:`~plexapi.sync.Policy`): policy of syncing the media (how many items to sync and process
+                policy (plexapi.sync.Policy): policy of syncing the media (how many items to sync and process
                                                        watched media or not), generated automatically when method
                                                        called on specific LibrarySection object.
-                mediaSettings (:class:`~plexapi.sync.MediaSettings`): Transcoding settings used for the media, generated
+                mediaSettings (plexapi.sync.MediaSettings): Transcoding settings used for the media, generated
                                                                      automatically when method called on specific
                                                                      LibrarySection object.
-                client (:class:`~plexapi.myplex.MyPlexDevice`): sync destination, see
+                client (plexapi.myplex.MyPlexDevice | None): sync destination, see
                                                                :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                clientId (str): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                title (str): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
+                clientId (str | None): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
+                title (str | None): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
                              generated from metadata of current media.
-                sort (str): formatted as `column:dir`; column can be any of {`addedAt`, `originallyAvailableAt`,
+                sort (str | None): formatted as `column:dir`; column can be any of {`addedAt`, `originallyAvailableAt`,
                             `lastViewedAt`, `titleSort`, `rating`, `mediaHeight`, `duration`}. dir can be `asc` or
                             `desc`.
-                libtype (str): Filter results to a specific libtype (`movie`, `show`, `episode`, `artist`, `album`,
+                libtype (str | None): Filter results to a specific libtype (`movie`, `show`, `episode`, `artist`, `album`,
                                `track`).
 
             Returns:
-                :class:`~plexapi.sync.SyncItem`: an instance of created syncItem.
+                plexapi.sync.SyncItem: an instance of created syncItem.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: When the library is not allowed to sync.
-                :exc:`~plexapi.exceptions.BadRequest`: When the sort or filter is invalid.
-                :exc:`~plexapi.exceptions.NotFound`: When applying an unknown sort or filter.
+                plexapi.exceptions.BadRequest: When the library is not allowed to sync.
+                plexapi.exceptions.BadRequest: When the sort or filter is invalid.
+                plexapi.exceptions.NotFound: When applying an unknown sort or filter.
 
             Example:
 
@@ -1635,8 +1636,8 @@ class LibrarySection(PlexObject):
     def history(self, maxresults=None, mindate=None):
         """ Get Play History for this library Section for the owner.
             Parameters:
-                maxresults (int): Only return the specified number of results (optional).
-                mindate (datetime): Min datetime to return results from.
+                maxresults (int | None): Only return the specified number of results.
+                mindate (datetime | None): Min datetime to return results from.
         """
         return self._server.history(maxresults=maxresults, mindate=mindate, librarySectionID=self.key, accountID=1)
 
@@ -1656,7 +1657,7 @@ class LibrarySection(PlexObject):
                 title (str): Title of the item to return.
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: Unable to find collection.
+                plexapi.exceptions.NotFound: Unable to find collection.
         """
         try:
             return self.collections(title=title, title__iexact=title)[0]
@@ -1685,7 +1686,7 @@ class LibrarySection(PlexObject):
                 title (str): Title of the item to return.
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: Unable to find playlist.
+                plexapi.exceptions.NotFound: Unable to find playlist.
         """
         try:
             return self.playlists(title=title, title__iexact=title)[0]
@@ -1701,10 +1702,10 @@ class LibrarySection(PlexObject):
         """ Returns the Plex Web URL for the library.
 
             Parameters:
-                base (str): The base URL before the fragment (``#!``).
+                base (str | None): The base URL before the fragment (``#!``).
                     Default is https://app.plex.tv/desktop.
-                tab (str): The library tab (recommended, library, collections, playlists, timeline).
-                key (str): A hub key.
+                tab (str | None): The library tab (recommended, library, collections, playlists, timeline).
+                key (str | None): A hub key.
         """
         params = {'source': self.key}
         if tab is not None:
@@ -1760,7 +1761,7 @@ class LibrarySection(PlexObject):
             See :class:`~plexapi.LibrarySection.batchMultiEdits` instead.
 
             Parameters:
-                items (List): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
+                items (list[plexapi.base.PlexObject]): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
                     :class:`~plexapi.photo.Photo`, or :class:`~plexapi.collection.Collection`
                     objects to be edited.
                 kwargs (dict): Dict of settings to edit.
@@ -1774,7 +1775,7 @@ class LibrarySection(PlexObject):
             for individual field and tag editing methods.
 
             Parameters:
-                items (List): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
+                items (list[plexapi.base.PlexObject]): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
                     :class:`~plexapi.photo.Photo`, or :class:`~plexapi.collection.Collection`
                     objects to be edited.
 
@@ -1840,11 +1841,11 @@ class MovieSection(LibrarySection, MovieEditMixins):
             Parameters:
                 videoQuality (int): idx of quality of the video, one of VIDEO_QUALITY_* values defined in
                                     :mod:`~plexapi.sync` module.
-                limit (int): maximum count of movies to sync, unlimited if `None`.
+                limit (int | None): maximum count of movies to sync, unlimited if `None`.
                 unwatched (bool): if `True` watched videos wouldn't be synced.
 
             Returns:
-                :class:`~plexapi.sync.SyncItem`: an instance of created syncItem.
+                plexapi.sync.SyncItem: an instance of created syncItem.
 
             Example:
 
@@ -1924,11 +1925,11 @@ class ShowSection(LibrarySection, ShowEditMixins, SeasonEditMixins, EpisodeEditM
             Parameters:
                 videoQuality (int): idx of quality of the video, one of VIDEO_QUALITY_* values defined in
                                     :mod:`~plexapi.sync` module.
-                limit (int): maximum count of episodes to sync, unlimited if `None`.
+                limit (int | None): maximum count of episodes to sync, unlimited if `None`.
                 unwatched (bool): if `True` watched videos wouldn't be synced.
 
             Returns:
-                :class:`~plexapi.sync.SyncItem`: an instance of created syncItem.
+                plexapi.sync.SyncItem: an instance of created syncItem.
 
             Example:
 
@@ -2017,10 +2018,10 @@ class MusicSection(LibrarySection, ArtistEditMixins, AlbumEditMixins, TrackEditM
             Parameters:
                 bitrate (int): maximum bitrate for synchronized music, better use one of MUSIC_BITRATE_* values from the
                                module :mod:`~plexapi.sync`.
-                limit (int): maximum count of tracks to sync, unlimited if `None`.
+                limit (int | None): maximum count of tracks to sync, unlimited if `None`.
 
             Returns:
-                :class:`~plexapi.sync.SyncItem`: an instance of created syncItem.
+                plexapi.sync.SyncItem: an instance of created syncItem.
 
             Example:
 
@@ -2053,12 +2054,14 @@ class MusicSection(LibrarySection, ArtistEditMixins, AlbumEditMixins, TrackEditM
             ID's should be of a track, other ID's will return an empty list or items itself or an error.
 
             Parameters:
-                start (Track | int): The :class:`~plexapi.audio.Track` or ID of the first track in the sonic adventure.
-                end (Track | int): The :class:`~plexapi.audio.Track` or ID of the last track in the sonic adventure.
+                start (plexapi.video.Track | int): The :class:`~plexapi.audio.Track` or ID of the
+                    first track in the sonic adventure.
+                end (plexapi.video.Track | int): The :class:`~plexapi.audio.Track` or ID of the
+                    last track in the sonic adventure.
                 kwargs: Additional parameters to pass to :func:`~plexapi.base.PlexObject.fetchItems`.
 
             Returns:
-                List[:class:`~plexapi.audio.Track`]: a list of tracks from this library section
+                list[plexapi.audio.Track]: a list of tracks from this library section
                 that are part of a sonic adventure.
         """
         # can not use Track due to circular import
@@ -2116,10 +2119,10 @@ class PhotoSection(LibrarySection, PhotoalbumEditMixins, PhotoEditMixins):
             Parameters:
                 resolution (str): maximum allowed resolution for synchronized photos, see PHOTO_QUALITY_* values in the
                                   module :mod:`~plexapi.sync`.
-                limit (int): maximum count of tracks to sync, unlimited if `None`.
+                limit (int | None): maximum count of tracks to sync, unlimited if `None`.
 
             Returns:
-                :class:`~plexapi.sync.SyncItem`: an instance of created syncItem.
+                plexapi.sync.SyncItem: an instance of created syncItem.
 
             Example:
 
@@ -2677,10 +2680,10 @@ class FilteringType(PlexObject):
         Attributes:
             TAG (str): 'Type'
             active (bool): True if this filter type is currently active.
-            fields (List<:class:`~plexapi.library.FilteringField`>): List of field objects.
-            filters (List<:class:`~plexapi.library.FilteringFilter`>): List of filter objects.
+            fields (list[plexapi.library.FilteringField]): List of field objects.
+            filters (list[plexapi.library.FilteringFilter]): List of filter objects.
             key (str): The API URL path for the libtype filter.
-            sorts (List<:class:`~plexapi.library.FilteringSort`>): List of sort objects.
+            sorts (list[plexapi.library.FilteringSort]): List of sort objects.
             title (str): The title for the libtype filter.
             type (str): The libtype for the filter.
     """
@@ -2951,7 +2954,7 @@ class FilteringFieldType(PlexObject):
         Attributes:
             TAG (str): 'FieldType'
             type (str): The filtering data type (string, boolean, integer, date, etc).
-            operators (List<:class:`~plexapi.library.FilteringOperator`>): List of operator objects.
+            operators (list[plexapi.library.FilteringOperator]): List of operator objects.
     """
     TAG = 'FieldType'
 
@@ -3056,10 +3059,11 @@ class ManagedHub(PlexObject):
         """ Move a managed hub to a new position in the library's Managed Recommendations.
 
             Parameters:
-                after (obj): :class:`~plexapi.library.ManagedHub` object to move the item after in the collection.
+                after (plexapi.library.ManagedHub | None): :class:`~plexapi.library.ManagedHub` object
+                    to move the item after in the collection.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When trying to move a Hub that is not a Managed Recommendation.
+                plexapi.exceptions.BadRequest: When trying to move a Hub that is not a Managed Recommendation.
         """
         if not self._promoted:
             raise BadRequest('Collection must be a Managed Recommendation to be moved')
@@ -3072,7 +3076,7 @@ class ManagedHub(PlexObject):
         """ Removes a managed hub from the library's Managed Recommendations.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When trying to remove a Hub that is not a Managed Recommendation
+                plexapi.exceptions.BadRequest: When trying to remove a Hub that is not a Managed Recommendation
                     or when the Hub cannot be removed.
         """
         if not self._promoted:
@@ -3086,9 +3090,9 @@ class ManagedHub(PlexObject):
         """ Update the managed hub's visibility settings.
 
             Parameters:
-                recommended (bool): True to make visible on your Library Recommended page. False to hide. Default None.
-                home (bool): True to make visible on your Home page. False to hide. Default None.
-                shared (bool): True to make visible on your Friends' Home page. False to hide. Default None.
+                recommended (bool | None): True to make visible on your Library Recommended page. False to hide. Default None.
+                home (bool | None): True to make visible on your Home page. False to hide. Default None.
+                shared (bool | None): True to make visible on your Friends' Home page. False to hide. Default None.
 
             Example:
 
@@ -3257,38 +3261,38 @@ class Common(PlexObject):
 
         Attributes:
             TAG (str): 'Common'
-            collections (List<:class:`~plexapi.media.Collection`>): List of collection objects.
+            collections (list[plexapi.media.Collection]): List of collection objects.
             contentRating (str): Content rating of the items.
-            countries (List<:class:`~plexapi.media.Country`>): List of countries objects.
-            directors (List<:class:`~plexapi.media.Director`>): List of director objects.
+            countries (list[plexapi.media.Country]): List of countries objects.
+            directors (list[plexapi.media.Director]): List of director objects.
             editionTitle (str): Edition title of the items.
-            fields (List<:class:`~plexapi.media.Field`>): List of field objects.
-            genres (List<:class:`~plexapi.media.Genre`>): List of genre objects.
+            fields (list[plexapi.media.Field]): List of field objects.
+            genres (list[plexapi.media.Genre]): List of genre objects.
             grandparentRatingKey (int): Grandparent rating key of the items.
             grandparentTitle (str): Grandparent title of the items.
             guid (str): Plex GUID of the items.
-            guids (List<:class:`~plexapi.media.Guid`>): List of guid objects.
+            guids (list[plexapi.media.Guid]): List of guid objects.
             index (int): Index of the items.
             key (str): API URL (/library/metadata/<ratingkey>).
-            labels (List<:class:`~plexapi.media.Label`>): List of label objects.
-            mixedFields (List<str>): List of mixed fields.
-            moods (List<:class:`~plexapi.media.Mood`>): List of mood objects.
+            labels (list[plexapi.media.Label]): List of label objects.
+            mixedFields (list[str]): List of mixed fields.
+            moods (list[plexapi.media.Mood]): List of mood objects.
             originallyAvailableAt (datetime): Datetime of the release date of the items.
             parentRatingKey (int): Parent rating key of the items.
             parentTitle (str): Parent title of the items.
-            producers (List<:class:`~plexapi.media.Producer`>): List of producer objects.
+            producers (list[plexapi.media.Producer]): List of producer objects.
             ratingKey (int): Rating key of the items.
-            ratings (List<:class:`~plexapi.media.Rating`>): List of rating objects.
-            roles (List<:class:`~plexapi.media.Role`>): List of role objects.
+            ratings (list[plexapi.media.Rating]): List of rating objects.
+            roles (list[plexapi.media.Role]): List of role objects.
             studio (str): Studio name of the items.
-            styles (List<:class:`~plexapi.media.Style`>): List of style objects.
+            styles (list[plexapi.media.Style]): List of style objects.
             summary (str): Summary of the items.
             tagline (str): Tagline of the items.
-            tags (List<:class:`~plexapi.media.Tag`>): List of tag objects.
+            tags (list[plexapi.media.Tag]): List of tag objects.
             title (str): Title of the items.
             titleSort (str): Title to use when sorting of the items.
             type (str): Type of the media (common).
-            writers (List<:class:`~plexapi.media.Writer`>): List of writer objects.
+            writers (list[plexapi.media.Writer]): List of writer objects.
             year (int): Year of the items.
     """
     TAG = 'Common'

@@ -21,13 +21,13 @@ class Playlist(
             TYPE (str): 'playlist'
             addedAt (datetime): Datetime the playlist was added to the server.
             allowSync (bool): True if you allow syncing playlists.
-            centroid (:class:`~plexapi.audio.Artist`): The centroid artist a personalized
+            centroid (plexapi.audio.Artist): The centroid artist a personalized
                 'Mix For You' playlist is built around, or None for regular playlists.
             composite (str): URL to composite image (/playlist/<ratingKey>/composite/<compositeid>)
             content (str): The filter URI string for smart playlists.
             duration (int): Duration of the playlist in milliseconds.
             durationInSeconds (int): Duration of the playlist in seconds.
-            fields (List<:class:`~plexapi.media.Field`>): List of field objects.
+            fields (list[plexapi.media.Field]): List of field objects.
             guid (str): Plex GUID for the playlist (com.plexapp.agents.none://XXXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXX).
             icon (str): Icon URI string for smart playlists.
             key (str): API URL (/playlist/<ratingkey>).
@@ -169,8 +169,8 @@ class Playlist(
         """ Returns the :class:`~plexapi.library.LibrarySection` this smart playlist belongs to.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When trying to get the section for a regular playlist.
-                :class:`plexapi.exceptions.Unsupported`: When unable to determine the library section.
+                plexapi.exceptions.BadRequest: When trying to get the section for a regular playlist.
+                plexapi.exceptions.Unsupported: When unable to determine the library section.
         """
         return self._section
 
@@ -181,7 +181,7 @@ class Playlist(
                 title (str): Title of the item to return.
 
             Raises:
-                :class:`plexapi.exceptions.NotFound`: When the item is not found in the playlist.
+                plexapi.exceptions.NotFound: When the item is not found in the playlist.
         """
         for item in self.items():
             if item.title.lower() == title.lower():
@@ -221,7 +221,7 @@ class Playlist(
         """ Returns a list of all items in the playlist.
 
             Parameters:
-                libtype (str): Optional filter to return items grouped by a specific library type
+                libtype (str | None): Optional filter to return items grouped by a specific library type
                     (movie, show, season, episode, artist, album, track, photoalbum, photo).
                     (e.g. shows in a playlist, or albums in a playlist)
         """
@@ -237,11 +237,11 @@ class Playlist(
         """ Add items to the playlist.
 
             Parameters:
-                items (List): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
+                items (list[plexapi.base.PlexObject]): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
                     or :class:`~plexapi.photo.Photo` objects to be added to the playlist.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When trying to add items to a smart playlist.
+                plexapi.exceptions.BadRequest: When trying to add items to a smart playlist.
         """
         if self.smart:
             raise BadRequest('Cannot add items to a smart playlist.')
@@ -272,12 +272,12 @@ class Playlist(
         """ Remove items from the playlist.
 
             Parameters:
-                items (List): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
+                items (list[plexapi.base.PlexObject]): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
                     or :class:`~plexapi.photo.Photo` objects to be removed from the playlist.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When trying to remove items from a smart playlist.
-                :class:`plexapi.exceptions.NotFound`: When the item does not exist in the playlist.
+                plexapi.exceptions.BadRequest: When trying to remove items from a smart playlist.
+                plexapi.exceptions.NotFound: When the item does not exist in the playlist.
         """
         if self.smart:
             raise BadRequest('Cannot remove items from a smart playlist.')
@@ -295,14 +295,14 @@ class Playlist(
         """ Move an item to a new position in the playlist.
 
             Parameters:
-                items (obj): :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
-                    or :class:`~plexapi.photo.Photo` objects to be moved in the playlist.
-                after (obj): :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
+                item (plexapi.base.PlexObject): :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
+                    or :class:`~plexapi.photo.Photo` object to be moved in the playlist.
+                after (plexapi.base.PlexObject | None): :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
                     or :class:`~plexapi.photo.Photo` objects to move the item after in the playlist.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When trying to move items in a smart playlist.
-                :class:`plexapi.exceptions.NotFound`: When the item or item after does not exist in the playlist.
+                plexapi.exceptions.BadRequest: When trying to move items in a smart playlist.
+                plexapi.exceptions.NotFound: When the item or item after does not exist in the playlist.
         """
         if self.smart:
             raise BadRequest('Cannot move items in a smart playlist.')
@@ -321,17 +321,17 @@ class Playlist(
         """ Update the filters for a smart playlist.
 
             Parameters:
-                limit (int): Limit the number of items in the playlist.
-                sort (str or list, optional): A string of comma separated sort fields
+                limit (int | None): Limit the number of items in the playlist.
+                sort (str | list | None): A string of comma separated sort fields
                     or a list of sort fields in the format ``column:dir``.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
-                filters (dict): A dictionary of advanced filters.
+                filters (dict | None): A dictionary of advanced filters.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
                 **kwargs (dict): Additional custom filters to apply to the search results.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When trying update filters for a regular playlist.
+                plexapi.exceptions.BadRequest: When trying update filters for a regular playlist.
         """
         if not self.smart:
             raise BadRequest('Cannot update filters for a regular playlist.')
@@ -424,34 +424,34 @@ class Playlist(
         """ Create a playlist.
 
             Parameters:
-                server (:class:`~plexapi.server.PlexServer`): Server to create the playlist on.
+                server (plexapi.server.PlexServer): Server to create the playlist on.
                 title (str): Title of the playlist.
-                section (:class:`~plexapi.library.LibrarySection`, str): Smart playlists and m3u import only,
+                section (plexapi.library.LibrarySection | str | None): Smart playlists and m3u import only,
                     the library section to create the playlist in.
-                items (List): Regular playlists only, list of :class:`~plexapi.audio.Audio`,
+                items (list[plexapi.base.PlexObject] | None): Regular playlists only, list of :class:`~plexapi.audio.Audio`,
                     :class:`~plexapi.video.Video`, or :class:`~plexapi.photo.Photo` objects to be added to the playlist.
                 smart (bool): True to create a smart playlist. Default False.
-                limit (int): Smart playlists only, limit the number of items in the playlist.
-                libtype (str): Smart playlists only, the specific type of content to filter
+                limit (int | None): Smart playlists only, limit the number of items in the playlist.
+                libtype (str | None): Smart playlists only, the specific type of content to filter
                     (movie, show, season, episode, artist, album, track, photoalbum, photo).
-                sort (str or list, optional): Smart playlists only, a string of comma separated sort fields
+                sort (str | list | None): Smart playlists only, a string of comma separated sort fields
                     or a list of sort fields in the format ``column:dir``.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
-                filters (dict): Smart playlists only, a dictionary of advanced filters.
+                filters (dict | None): Smart playlists only, a dictionary of advanced filters.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
-                m3ufilepath (str): Music playlists only, the full file path to an m3u file to import.
+                m3ufilepath (str | None): Music playlists only, the full file path to an m3u file to import.
                     Note: This will overwrite any playlist previously created from the same m3u file.
                 **kwargs (dict): Smart playlists only, additional custom filters to apply to the
                     search results. See :func:`~plexapi.library.LibrarySection.search` for more info.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When no items are included to create the playlist.
-                :class:`plexapi.exceptions.BadRequest`: When mixing media types in the playlist.
-                :class:`plexapi.exceptions.BadRequest`: When attempting to import m3u file into non-music library.
-                :class:`plexapi.exceptions.BadRequest`: When failed to import m3u file.
+                plexapi.exceptions.BadRequest: When no items are included to create the playlist.
+                plexapi.exceptions.BadRequest: When mixing media types in the playlist.
+                plexapi.exceptions.BadRequest: When attempting to import m3u file into non-music library.
+                plexapi.exceptions.BadRequest: When failed to import m3u file.
 
             Returns:
-                :class:`~plexapi.playlist.Playlist`: A new instance of the created Playlist.
+                plexapi.playlist.Playlist: A new instance of the created Playlist.
         """
         if m3ufilepath:
             return cls._createFromM3U(server, title, section, m3ufilepath)
@@ -466,7 +466,7 @@ class Playlist(
         """ Copy playlist to another user account.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexUser` or str): `MyPlexUser` object, username,
+                user (plexapi.myplex.MyPlexUser | str): `MyPlexUser` object, username,
                     email, or user id of the user to copy the playlist to.
         """
         userServer = self._server.switchUser(user)
@@ -478,26 +478,26 @@ class Playlist(
             See :func:`~plexapi.myplex.MyPlexAccount.sync` for possible exceptions.
 
             Parameters:
-                videoQuality (int): idx of quality of the video, one of VIDEO_QUALITY_* values defined in
+                videoQuality (int | None): idx of quality of the video, one of VIDEO_QUALITY_* values defined in
                                     :mod:`~plexapi.sync` module. Used only when playlist contains video.
-                photoResolution (str): maximum allowed resolution for synchronized photos, see PHOTO_QUALITY_* values in
+                photoResolution (str | None): maximum allowed resolution for synchronized photos, see PHOTO_QUALITY_* values in
                                        the module :mod:`~plexapi.sync`. Used only when playlist contains photos.
-                audioBitrate (int): maximum bitrate for synchronized music, better use one of MUSIC_BITRATE_* values
+                audioBitrate (int | None): maximum bitrate for synchronized music, better use one of MUSIC_BITRATE_* values
                                     from the module :mod:`~plexapi.sync`. Used only when playlist contains audio.
-                client (:class:`~plexapi.myplex.MyPlexDevice`): sync destination, see
+                client (plexapi.myplex.MyPlexDevice | None): sync destination, see
                                                                :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                clientId (str): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                limit (int): maximum count of items to sync, unlimited if `None`.
+                clientId (str | None): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
+                limit (int | None): maximum count of items to sync, unlimited if `None`.
                 unwatched (bool): if `True` watched videos wouldn't be synced.
-                title (str): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
+                title (str | None): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
                              generated from metadata of current photo.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: When playlist is not allowed to sync.
-                :exc:`~plexapi.exceptions.Unsupported`: When playlist content is unsupported.
+                plexapi.exceptions.BadRequest: When playlist is not allowed to sync.
+                plexapi.exceptions.Unsupported: When playlist content is unsupported.
 
             Returns:
-                :class:`~plexapi.sync.SyncItem`: A new instance of the created sync item.
+                plexapi.sync.SyncItem: A new instance of the created sync item.
         """
         if not self.allowSync:
             raise BadRequest('The playlist is not allowed to sync')

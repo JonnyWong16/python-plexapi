@@ -94,11 +94,11 @@ class Setting(PlexObject):
             summary (str): Long description of what this setting is.
             type (str): Setting type (text, int, double, bool).
             default (str): Default value for this setting.
-            value (str,bool,int,float): Current value for this setting.
+            value (str | bool | int | float): Current value for this setting.
             hidden (bool): True if this is a hidden setting.
             advanced (bool): True if this is an advanced setting.
             group (str): Group name this setting is categorized as.
-            enumValues (list,dict): List or dictionary of valid values for this setting.
+            enumValues (list | dict | None): List or dictionary of valid values for this setting.
     """
     _bool_cast = lambda x: bool(x == 'true' or x == '1')
     _bool_str = lambda x: str(x).lower()

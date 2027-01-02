@@ -16,7 +16,7 @@ class GDM:
     """Base class to discover GDM services.
 
        Attributes:
-           entries (List<dict>): List of server and/or client data discovered.
+           entries (list[dict]): List of server and/or client data discovered.
     """
 
     def __init__(self):

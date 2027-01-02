@@ -8,10 +8,10 @@ class RatingMixin:
         """ Rate the Plex object. Note: Plex ratings are displayed out of 5 stars (e.g. rating 7.0 = 3.5 stars).
 
             Parameters:
-                rating (float, optional): Rating from 0 to 10. Exclude to reset the rating.
+                rating (float | None): Rating from 0 to 10. Exclude to reset the rating.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: If the rating is invalid.
+                plexapi.exceptions.BadRequest: If the rating is invalid.
         """
         if rating is None:
             rating = -1

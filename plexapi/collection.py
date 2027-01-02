@@ -28,12 +28,12 @@ class Collection(
             collectionSort (int): How to sort the items in the collection.
             content (str): The filter URI string for smart collections.
             contentRating (str) Content rating (PG-13; NR; TV-G).
-            fields (List<:class:`~plexapi.media.Field`>): List of field objects.
+            fields (list[plexapi.media.Field]): List of field objects.
             guid (str): Plex GUID for the collection (collection://XXXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXX).
-            images (List<:class:`~plexapi.media.Image`>): List of image objects.
+            images (list[plexapi.media.Image]): List of image objects.
             index (int): Plex index number for the collection.
             key (str): API URL (/library/metadata/<ratingkey>).
-            labels (List<:class:`~plexapi.media.Label`>): List of label objects.
+            labels (list[plexapi.media.Label]): List of label objects.
             lastRatedAt (datetime): Datetime the collection was last rated.
             librarySectionID (int): :class:`~plexapi.library.LibrarySection` ID.
             librarySectionKey (str): :class:`~plexapi.library.LibrarySection` key.
@@ -52,7 +52,7 @@ class Collection(
             title (str): Name of the collection.
             titleSort (str): Title to use when sorting (defaults to title).
             type (str): 'collection'
-            ultraBlurColors (:class:`~plexapi.media.UltraBlurColors`): Ultra blur color object.
+            ultraBlurColors (plexapi.media.UltraBlurColors): Ultra blur color object.
             updatedAt (datetime): Datetime the collection was updated.
             userRating (float): Rating of the collection (0.0 - 10.0) equaling (0 stars - 5 stars).
     """
@@ -186,7 +186,7 @@ class Collection(
                 title (str): Title of the item to return.
 
             Raises:
-                :class:`plexapi.exceptions.NotFound`: When the item is not found in the collection.
+                plexapi.exceptions.NotFound: When the item is not found in the collection.
         """
         for item in self.items():
             if item.title.lower() == title.lower():
@@ -223,7 +223,7 @@ class Collection(
         """ Update the collection filtering user advanced setting.
 
             Parameters:
-                user (str): One of the following values:
+                user (str | None): One of the following values:
                     "admin" (Always the server admin user),
                     "user" (User currently viewing the content)
 
@@ -250,7 +250,7 @@ class Collection(
         """ Update the collection mode advanced setting.
 
             Parameters:
-                mode (str): One of the following values:
+                mode (str | None): One of the following values:
                     "default" (Library default),
                     "hide" (Hide Collection),
                     "hideItems" (Hide Items in this Collection),
@@ -278,7 +278,7 @@ class Collection(
         """ Update the collection order advanced setting.
 
             Parameters:
-                sort (str): One of the following values:
+                sort (str | None): One of the following values:
                     "release" (Order Collection by release dates),
                     "alpha" (Order Collection alphabetically),
                     "custom" (Custom collection order)
@@ -307,11 +307,11 @@ class Collection(
         """ Add items to the collection.
 
             Parameters:
-                items (List): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
+                items (list[plexapi.base.PlexObject]): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
                     or :class:`~plexapi.photo.Photo` objects to be added to the collection.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When trying to add items to a smart collection.
+                plexapi.exceptions.BadRequest: When trying to add items to a smart collection.
         """
         if self.smart:
             raise BadRequest('Cannot add items to a smart collection.')
@@ -337,11 +337,11 @@ class Collection(
         """ Remove items from the collection.
 
             Parameters:
-                items (List): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
+                items (list[plexapi.base.PlexObject]): List of :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
                     or :class:`~plexapi.photo.Photo` objects to be removed from the collection.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When trying to remove items from a smart collection.
+                plexapi.exceptions.BadRequest: When trying to remove items from a smart collection.
         """
         if self.smart:
             raise BadRequest('Cannot remove items from a smart collection.')
@@ -358,13 +358,13 @@ class Collection(
         """ Move an item to a new position in the collection.
 
             Parameters:
-                item (obj): :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
+                item (plexapi.base.PlexObject): :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
                     or :class:`~plexapi.photo.Photo` object to be moved in the collection.
-                after (obj): :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
+                after (plexapi.base.PlexObject | None): :class:`~plexapi.audio.Audio`, :class:`~plexapi.video.Video`,
                     or :class:`~plexapi.photo.Photo` object to move the item after in the collection.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When trying to move items in a smart collection.
+                plexapi.exceptions.BadRequest: When trying to move items in a smart collection.
         """
         if self.smart:
             raise BadRequest('Cannot move items in a smart collection.')
@@ -381,19 +381,19 @@ class Collection(
         """ Update the filters for a smart collection.
 
             Parameters:
-                libtype (str): The specific type of content to filter
+                libtype (str | None): The specific type of content to filter
                     (movie, show, season, episode, artist, album, track, photoalbum, photo, collection).
-                limit (int): Limit the number of items in the collection.
-                sort (str or list, optional): A string of comma separated sort fields
+                limit (int | None): Limit the number of items in the collection.
+                sort (str | list | None): A string of comma separated sort fields
                     or a list of sort fields in the format ``column:dir``.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
-                filters (dict): A dictionary of advanced filters.
+                filters (dict | None): A dictionary of advanced filters.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
                 **kwargs (dict): Additional custom filters to apply to the search results.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When trying update filters for a regular collection.
+                plexapi.exceptions.BadRequest: When trying update filters for a regular collection.
         """
         if not self.smart:
             raise BadRequest('Cannot update filters for a regular collection.')
@@ -462,29 +462,29 @@ class Collection(
         """ Create a collection.
 
             Parameters:
-                server (:class:`~plexapi.server.PlexServer`): Server to create the collection on.
+                server (plexapi.server.PlexServer): Server to create the collection on.
                 title (str): Title of the collection.
-                section (:class:`~plexapi.library.LibrarySection`, str): The library section to create the collection in.
-                items (List): Regular collections only, list of :class:`~plexapi.audio.Audio`,
+                section (plexapi.library.LibrarySection | str): The library section to create the collection in.
+                items (list[plexapi.base.PlexObject] | None): Regular collections only, list of :class:`~plexapi.audio.Audio`,
                     :class:`~plexapi.video.Video`, or :class:`~plexapi.photo.Photo` objects to be added to the collection.
                 smart (bool): True to create a smart collection. Default False.
-                limit (int): Smart collections only, limit the number of items in the collection.
-                libtype (str): Smart collections only, the specific type of content to filter
+                limit (int | None): Smart collections only, limit the number of items in the collection.
+                libtype (str | None): Smart collections only, the specific type of content to filter
                     (movie, show, season, episode, artist, album, track, photoalbum, photo).
-                sort (str or list, optional): Smart collections only, a string of comma separated sort fields
+                sort (str | list | None): Smart collections only, a string of comma separated sort fields
                     or a list of sort fields in the format ``column:dir``.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
-                filters (dict): Smart collections only, a dictionary of advanced filters.
+                filters (dict | None): Smart collections only, a dictionary of advanced filters.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
                 **kwargs (dict): Smart collections only, additional custom filters to apply to the
                     search results. See :func:`~plexapi.library.LibrarySection.search` for more info.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When no items are included to create the collection.
-                :class:`plexapi.exceptions.BadRequest`: When mixing media types in the collection.
+                plexapi.exceptions.BadRequest: When no items are included to create the collection.
+                plexapi.exceptions.BadRequest: When mixing media types in the collection.
 
             Returns:
-                :class:`~plexapi.collection.Collection`: A new instance of the created Collection.
+                plexapi.collection.Collection: A new instance of the created Collection.
         """
         if smart:
             if items:
@@ -499,26 +499,26 @@ class Collection(
             See :func:`~plexapi.myplex.MyPlexAccount.sync` for possible exceptions.
 
             Parameters:
-                videoQuality (int): idx of quality of the video, one of VIDEO_QUALITY_* values defined in
+                videoQuality (int | None): idx of quality of the video, one of VIDEO_QUALITY_* values defined in
                                     :mod:`~plexapi.sync` module. Used only when collection contains video.
-                photoResolution (str): maximum allowed resolution for synchronized photos, see PHOTO_QUALITY_* values in
+                photoResolution (str | None): maximum allowed resolution for synchronized photos, see PHOTO_QUALITY_* values in
                                        the module :mod:`~plexapi.sync`. Used only when collection contains photos.
-                audioBitrate (int): maximum bitrate for synchronized music, better use one of MUSIC_BITRATE_* values
+                audioBitrate (int | None): maximum bitrate for synchronized music, better use one of MUSIC_BITRATE_* values
                                     from the module :mod:`~plexapi.sync`. Used only when collection contains audio.
-                client (:class:`~plexapi.myplex.MyPlexDevice`): sync destination, see
+                client (plexapi.myplex.MyPlexDevice | None): sync destination, see
                                                                :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                clientId (str): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                limit (int): maximum count of items to sync, unlimited if `None`.
+                clientId (str | None): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
+                limit (int | None): maximum count of items to sync, unlimited if `None`.
                 unwatched (bool): if `True` watched videos wouldn't be synced.
-                title (str): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
+                title (str | None): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
                              generated from metadata of current photo.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: When collection is not allowed to sync.
-                :exc:`~plexapi.exceptions.Unsupported`: When collection content is unsupported.
+                plexapi.exceptions.BadRequest: When collection is not allowed to sync.
+                plexapi.exceptions.Unsupported: When collection content is unsupported.
 
             Returns:
-                :class:`~plexapi.sync.SyncItem`: A new instance of the created sync item.
+                plexapi.sync.SyncItem: A new instance of the created sync item.
         """
         if not self.section().allowSync:
             raise BadRequest('The collection is not allowed to sync')

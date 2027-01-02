@@ -93,10 +93,10 @@ class PlexObject(metaclass=PlexObjectMeta):
     """ Base class for all Plex objects.
 
         Parameters:
-            server (:class:`~plexapi.server.PlexServer`): PlexServer this client is connected to (optional)
-            data (ElementTree): Response from PlexServer used to build this object (optional).
-            initpath (str): Relative path requested when retrieving specified `data` (optional).
-            parent (:class:`~plexapi.base.PlexObject`): The parent object that this object is built from (optional).
+            server (plexapi.server.PlexServer): PlexServer this client is connected to.
+            data (ElementTree.Element): Response from PlexServer used to build this object.
+            initpath (str | None): Relative path requested when retrieving specified `data`.
+            parent (plexapi.base.PlexObject | None): The parent object that this object is built from.
     """
     TAG = None      # xml element tag
     TYPE = None     # xml element type
@@ -232,7 +232,7 @@ class PlexObject(metaclass=PlexObjectMeta):
 
             Parameters:
                 xml (str): The XML string to load.
-                cls (:class:`~plexapi.base.PlexObject`): If you know the class of the
+                cls (plexapi.base.PlexObject | None): If you know the class of the
                     items to be fetched, passing this in will help the parser ensure
                     it only returns those items. By default we convert the xml elements
                     with the best guess PlexObjects based on tag and type attrs.
@@ -254,20 +254,21 @@ class PlexObject(metaclass=PlexObjectMeta):
             and attrs.
 
             Parameters:
-                ekey (str or List<int>): API URL path in Plex to fetch items from. If a list of ints is passed
+                ekey (str | list[int]): API URL path in Plex to fetch items from. If a list of ints is passed
                     in, the key will be translated to /library/metadata/<key1,key2,key3>. This allows
                     fetching multiple items only knowing their key-ids.
-                cls (:class:`~plexapi.base.PlexObject`): If you know the class of the
+                cls (plexapi.base.PlexObject | None): If you know the class of the
                     items to be fetched, passing this in will help the parser ensure
                     it only returns those items. By default we convert the xml elements
                     with the best guess PlexObjects based on tag and type attrs.
-                etag (str): Only fetch items with the specified tag.
-                container_start (None, int): offset to get a subset of the data
-                container_size (None, int): How many items in data
-                maxresults (int, optional): Only return the specified number of results.
-                params (dict, optional): Any additional params to add to the request.
+                container_start (int | None): offset to get a subset of the data
+                container_size (int | None): How many items in data
+                maxresults (int | None): Only return the specified number of results.
+                params (dict | None): Any additional params to add to the request.
                 **kwargs (dict): Optionally add XML attribute to filter the items.
                     See the details below for more info.
+
+                    * **etag** (*str*): Only fetch items with the specified tag.
 
             **Filtering XML Attributes**
 
@@ -384,17 +385,18 @@ class PlexObject(metaclass=PlexObjectMeta):
             the first item in the result set is returned.
 
             Parameters:
-                ekey (str or int): Path in Plex to fetch items from. If an int is passed
+                ekey (str | int): Path in Plex to fetch items from. If an int is passed
                     in, the key will be translated to /library/metadata/<key>. This allows
                     fetching an item only knowing its key-id.
-                cls (:class:`~plexapi.base.PlexObject`): If you know the class of the
+                cls (plexapi.base.PlexObject | None): If you know the class of the
                     items to be fetched, passing this in will help the parser ensure
                     it only returns those items. By default we convert the xml elements
                     with the best guess PlexObjects based on tag and type attrs.
-                etag (str): Only fetch items with the specified tag.
                 **kwargs (dict): Optionally add XML attribute to filter the items.
                     See :func:`~plexapi.base.PlexObject.fetchItems` for more details
                     on how this is used.
+
+                    * **etag** (*str*): Only fetch items with the specified tag.
         """
         if isinstance(ekey, int):
             ekey = f'/library/metadata/{ekey}'
@@ -460,7 +462,7 @@ class PlexObject(metaclass=PlexObjectMeta):
         """ Reload the data for this object.
 
             Parameters:
-                key (string, optional): Override the key to reload.
+                key (str | None): Override the key to reload.
                 **kwargs (dict): A dictionary of XML include parameters to include/exclude or override.
                     See :class:`~plexapi.base.PlexPartialObject` for all the available include parameters.
                     Set parameter to True to include and False to exclude.
@@ -820,8 +822,8 @@ class PlexPartialObject(PlexObject):
         """ Get Play History for a media item.
 
             Parameters:
-                maxresults (int): Only return the specified number of results (optional).
-                mindate (datetime): Min datetime to return results from.
+                maxresults (int | None): Only return the specified number of results.
+                mindate (datetime | None): Min datetime to return results from.
         """
         return self._server.history(maxresults=maxresults, mindate=mindate, ratingKey=self.ratingKey)
 
@@ -835,7 +837,7 @@ class PlexPartialObject(PlexObject):
         """ Returns the Plex Web URL for a media item.
 
             Parameters:
-                base (str): The base URL before the fragment (``#!``).
+                base (str | None): The base URL before the fragment (``#!``).
                     Default is https://app.plex.tv/desktop.
         """
         return self._getWebURL(base=base)
@@ -872,7 +874,7 @@ class Playable:
                     offset, copyts, protocol, mediaIndex, partIndex, platform.
 
             Raises:
-                :exc:`~plexapi.exceptions.Unsupported`: When the item doesn't support fetching a stream URL.
+                plexapi.exceptions.Unsupported: When the item doesn't support fetching a stream URL.
         """
         if self.TYPE not in ('movie', 'episode', 'track', 'clip'):
             raise Unsupported(f'Fetching stream URL for {self.TYPE} is unsupported.')
@@ -939,7 +941,7 @@ class Playable:
         """ Start playback on the specified client.
 
             Parameters:
-                client (:class:`~plexapi.client.PlexClient`): Client to start playing on.
+                client (plexapi.client.PlexClient): Client to start playing on.
         """
         client.playMedia(self)
 
@@ -981,7 +983,7 @@ class Playable:
         """ Downloads the media item to the specified location.
 
             Parameters:
-                savepath (str): Defaults to current working dir.
+                savepath (str | None): Defaults to current working dir.
                 keep_original_name (bool): True to keep the original filename otherwise
                     a friendlier filename is generated. See filenames below.
                 **kwargs (dict): Additional options passed into :func:`~plexapi.audio.Track.getStreamURL`
@@ -989,7 +991,7 @@ class Playable:
                     as-is and saved to disk.
 
             Returns:
-                list: Filepaths that have been saved to disk.
+                list[str]: Filepaths that have been saved to disk.
 
             **Filenames**
 
@@ -1023,7 +1025,7 @@ class Playable:
 
             Parameters:
                 time (int): milliseconds watched
-                state (string): state of the video, default 'stopped'
+                state (str): state of the video, default 'stopped'
         """
         key = f'/:/progress?key={self.ratingKey}&identifier=com.plexapp.plugins.library&time={time}&state={state}'
         self._server.query(key)
@@ -1034,8 +1036,8 @@ class Playable:
 
             Parameters:
                 time (int): milliseconds watched
-                state (string): state of the video, default 'stopped'
-                duration (int): duration of the item
+                state (str): state of the video, default 'stopped'
+                duration (int | None): duration of the item
         """
         durationStr = '&duration='
         if duration is not None:
@@ -1053,11 +1055,11 @@ class PlexSession:
 
         Attributes:
             live (bool): True if this is a live tv session.
-            player (:class:`~plexapi.client.PlexClient`): PlexClient object for the session.
-            session (:class:`~plexapi.media.Session`): Session object for the session
+            player (plexapi.client.PlexClient): PlexClient object for the session.
+            session (plexapi.media.Session): Session object for the session
                 if the session is using bandwidth (None otherwise).
             sessionKey (int): The session key for the session.
-            transcodeSession (:class:`~plexapi.media.TranscodeSession`): TranscodeSession object
+            transcodeSession (plexapi.media.TranscodeSession): TranscodeSession object
                 if item is being transcoded (None otherwise).
     """
 

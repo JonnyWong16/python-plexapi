@@ -26,9 +26,9 @@ class Audio(PlexPartialObject, PlayedUnplayedMixin):
             art (str): URL to artwork image (/library/metadata/<ratingKey>/art/<artid>).
             artBlurHash (str): BlurHash string for artwork image.
             distance (float): Sonic Distance of the item from the seed item.
-            fields (List<:class:`~plexapi.media.Field`>): List of field objects.
+            fields (list[plexapi.media.Field]): List of field objects.
             guid (str): Plex GUID for the artist, album, or track (plex://artist/5d07bcb0403c64029053ac4c).
-            images (List<:class:`~plexapi.media.Image`>): List of image objects.
+            images (list[plexapi.media.Image]): List of image objects.
             index (int): Plex index number (often the track number).
             key (str): API URL (/library/metadata/<ratingkey>).
             lastRatedAt (datetime): Datetime the item was last rated.
@@ -37,7 +37,7 @@ class Audio(PlexPartialObject, PlayedUnplayedMixin):
             librarySectionKey (str): :class:`~plexapi.library.LibrarySection` key.
             librarySectionTitle (str): :class:`~plexapi.library.LibrarySection` title.
             listType (str): Hardcoded as 'audio' (useful for search filters).
-            moods (List<:class:`~plexapi.media.Mood`>): List of mood objects.
+            moods (list[plexapi.media.Mood]): List of mood objects.
             musicAnalysisVersion (int): The Plex music analysis version for the item.
             ratingKey (int): Unique key identifying the item.
             summary (str): Summary of the artist, album, or track.
@@ -111,15 +111,15 @@ class Audio(PlexPartialObject, PlayedUnplayedMixin):
             Parameters:
                 bitrate (int): maximum bitrate for synchronized music, better use one of MUSIC_BITRATE_* values from the
                                module :mod:`~plexapi.sync`.
-                client (:class:`~plexapi.myplex.MyPlexDevice`): sync destination, see
+                client (plexapi.myplex.MyPlexDevice | None): sync destination, see
                                                                :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                clientId (str): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                limit (int): maximum count of items to sync, unlimited if `None`.
-                title (str): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
+                clientId (str | None): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
+                limit (int | None): maximum count of items to sync, unlimited if `None`.
+                title (str | None): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
                              generated from metadata of current media.
 
             Returns:
-                :class:`~plexapi.sync.SyncItem`: an instance of created syncItem.
+                plexapi.sync.SyncItem: an instance of created syncItem.
         """
 
         from plexapi.sync import SyncItem, Policy, MediaSettings
@@ -149,12 +149,12 @@ class Audio(PlexPartialObject, PlayedUnplayedMixin):
         """Returns a list of sonically similar audio items.
 
         Parameters:
-            limit (int): Maximum count of items to return. Default 50 (server default)
-            maxDistance (float): Maximum distance between tracks, 0.0 - 1.0. Default 0.25 (server default).
+            limit (int | None): Maximum count of items to return. Default 50 (server default)
+            maxDistance (float | None): Maximum distance between tracks, 0.0 - 1.0. Default 0.25 (server default).
             **kwargs: Additional options passed into :func:`~plexapi.base.PlexObject.fetchItems`.
 
         Returns:
-            List[:class:`~plexapi.audio.Audio`]: list of sonically similar audio items.
+            list[plexapi.audio.Audio]: list of sonically similar audio items.
         """
         params: Dict[str, Any] = {}
         if limit is not None:
@@ -182,18 +182,18 @@ class Artist(
             albumSort (int): Setting that indicates how albums are sorted for the artist
                 (-1 = Library default, 0 = Newest first, 1 = Oldest first, 2 = By name).
             audienceRating (float): Audience rating.
-            collections (List<:class:`~plexapi.media.Collection`>): List of collection objects.
-            countries (List<:class:`~plexapi.media.Country`>): List country objects.
-            genres (List<:class:`~plexapi.media.Genre`>): List of genre objects.
-            guids (List<:class:`~plexapi.media.Guid`>): List of guid objects.
+            collections (list[plexapi.media.Collection]): List of collection objects.
+            countries (list[plexapi.media.Country]): List country objects.
+            genres (list[plexapi.media.Genre]): List of genre objects.
+            guids (list[plexapi.media.Guid]): List of guid objects.
             key (str): API URL (/library/metadata/<ratingkey>).
-            labels (List<:class:`~plexapi.media.Label`>): List of label objects.
-            locations (List<str>): List of folder paths where the artist is found on disk.
+            labels (list[plexapi.media.Label]): List of label objects.
+            locations (list[str]): List of folder paths where the artist is found on disk.
             rating (float): Artist rating (7.9; 9.8; 8.1).
-            similar (List<:class:`~plexapi.media.Similar`>): List of similar objects.
-            styles (List<:class:`~plexapi.media.Style`>): List of style objects.
+            similar (list[plexapi.media.Similar]): List of similar objects.
+            styles (list[plexapi.media.Style]): List of style objects.
             theme (str): URL to theme resource (/library/metadata/<ratingkey>/theme/<themeid>).
-            ultraBlurColors (:class:`~plexapi.media.UltraBlurColors`): Ultra blur color object.
+            ultraBlurColors (plexapi.media.UltraBlurColors): Ultra blur color object.
     """
     TAG = 'Directory'
     TYPE = 'artist'
@@ -271,12 +271,12 @@ class Artist(
         """ Returns the :class:`~plexapi.audio.Track` that matches the specified title.
 
             Parameters:
-                title (str): Title of the track to return.
-                album (str): Album name (default: None; required if title not specified).
-                track (int): Track number (default: None; required if title not specified).
+                title (str | None): Title of the track to return.
+                album (str | None): Album name (default: None; required if title not specified).
+                track (int | None): Track number (default: None; required if title not specified).
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: If title or album and track parameters are missing.
+                plexapi.exceptions.BadRequest: If title or album and track parameters are missing.
         """
         key = self._buildQueryKey(f'{self.key}/allLeaves')
         if title is not None:
@@ -298,7 +298,7 @@ class Artist(
         """ Download all tracks from the artist. See :func:`~plexapi.base.Playable.download` for details.
 
             Parameters:
-                savepath (str): Defaults to current working dir.
+                savepath (str | None): Defaults to current working dir.
                 keep_original_name (bool): True to keep the original filename otherwise
                     a friendlier filename is generated.
                 subfolders (bool): True to separate tracks in to album folders.
@@ -347,12 +347,12 @@ class Album(
             TAG (str): 'Directory'
             TYPE (str): 'album'
             audienceRating (float): Audience rating.
-            collections (List<:class:`~plexapi.media.Collection`>): List of collection objects.
-            formats (List<:class:`~plexapi.media.Format`>): List of format objects.
-            genres (List<:class:`~plexapi.media.Genre`>): List of genre objects.
-            guids (List<:class:`~plexapi.media.Guid`>): List of guid objects.
+            collections (list[plexapi.media.Collection]): List of collection objects.
+            formats (list[plexapi.media.Format]): List of format objects.
+            genres (list[plexapi.media.Genre]): List of genre objects.
+            guids (list[plexapi.media.Guid]): List of guid objects.
             key (str): API URL (/library/metadata/<ratingkey>).
-            labels (List<:class:`~plexapi.media.Label`>): List of label objects.
+            labels (list[plexapi.media.Label]): List of label objects.
             leafCount (int): Number of items in the album view.
             loudnessAnalysisVersion (int): The Plex loudness analysis version level.
             originallyAvailableAt (datetime): Datetime the album was released.
@@ -364,9 +364,9 @@ class Album(
             parentTitle (str): Name of the album artist.
             rating (float): Album rating (7.9; 9.8; 8.1).
             studio (str): Studio that released the album.
-            styles (List<:class:`~plexapi.media.Style`>): List of style objects.
-            subformats (List<:class:`~plexapi.media.Subformat`>): List of subformat objects.
-            ultraBlurColors (:class:`~plexapi.media.UltraBlurColors`): Ultra blur color object.
+            styles (list[plexapi.media.Style]): List of style objects.
+            subformats (list[plexapi.media.Subformat]): List of subformat objects.
+            ultraBlurColors (plexapi.media.UltraBlurColors): Ultra blur color object.
             viewedLeafCount (int): Number of items marked as played in the album view.
             year (int): Year the album was released.
     """
@@ -432,11 +432,11 @@ class Album(
         """ Returns the :class:`~plexapi.audio.Track` that matches the specified title.
 
             Parameters:
-                title (str): Title of the track to return.
-                track (int): Track number (default: None; required if title not specified).
+                title (str | None): Title of the track to return.
+                track (int | None): Track number (default: None; required if title not specified).
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: If title or track parameter is missing.
+                plexapi.exceptions.BadRequest: If title or track parameter is missing.
         """
         key = self._buildQueryKey(f'{self.key}/children')
         if title is not None and not isinstance(title, int):
@@ -467,7 +467,7 @@ class Album(
         """ Download all tracks from the album. See :func:`~plexapi.base.Playable.download` for details.
 
             Parameters:
-                savepath (str): Defaults to current working dir.
+                savepath (str | None): Defaults to current working dir.
                 keep_original_name (bool): True to keep the original filename otherwise
                     a friendlier filename is generated.
                 **kwargs: Additional options passed into :func:`~plexapi.base.PlexObject.getStreamURL`.
@@ -498,11 +498,11 @@ class Track(
             TAG (str): 'Directory'
             TYPE (str): 'track'
             audienceRating (float): Audience rating.
-            chapters (List<:class:`~plexapi.media.Chapter`>): List of Chapter objects.
+            chapters (list[plexapi.media.Chapter]): List of Chapter objects.
             chapterSource (str): Unknown
-            collections (List<:class:`~plexapi.media.Collection`>): List of collection objects.
+            collections (list[plexapi.media.Collection]): List of collection objects.
             duration (int): Length of the track in milliseconds.
-            genres (List<:class:`~plexapi.media.Genre`>): List of genre objects.
+            genres (list[plexapi.media.Genre]): List of genre objects.
             grandparentArt (str): URL to album artist artwork (/library/metadata/<grandparentRatingKey>/art/<artid>).
             grandparentGuid (str): Plex GUID for the album artist (plex://artist/5d07bcb0403c64029053ac4c).
             grandparentKey (str): API URL of the album artist (/library/metadata/<grandparentRatingKey>).
@@ -512,9 +512,9 @@ class Track(
             grandparentThumb (str): URL to album artist thumbnail image
                 (/library/metadata/<grandparentRatingKey>/thumb/<thumbid>).
             grandparentTitle (str): Name of the album artist for the track.
-            guids (List<:class:`~plexapi.media.Guid`>): List of guid objects.
-            labels (List<:class:`~plexapi.media.Label`>): List of label objects.
-            media (List<:class:`~plexapi.media.Media`>): List of media objects.
+            guids (list[plexapi.media.Guid]): List of guid objects.
+            labels (list[plexapi.media.Label]): List of label objects.
+            media (list[plexapi.media.Media]): List of media objects.
             originalTitle (str): The artist for the track.
             parentGuid (str): Plex GUID for the album (plex://album/5d07cd8e403c640290f180f9).
             parentIndex (int): Disc number of the track.
@@ -593,7 +593,7 @@ class Track(
             interface to get the locations of the track.
 
             Returns:
-                List<str> of file paths where the track is found on disk.
+                list[str] of file paths where the track is found on disk.
         """
         return [part.file for part in self.iterParts() if part]
 
@@ -638,11 +638,11 @@ class Track(
         """Returns a sonic adventure from the current track to the specified track.
 
         Parameters:
-            to (:class:`~plexapi.audio.Track`): The target track for the sonic adventure.
+            to (plexapi.audio.Track): The target track for the sonic adventure.
             **kwargs: Additional options passed into :func:`~plexapi.library.MusicSection.sonicAdventure`.
 
         Returns:
-            List[:class:`~plexapi.audio.Track`]: list of tracks in the sonic adventure.
+            list[plexapi.audio.Track]: list of tracks in the sonic adventure.
         """
         return self.section().sonicAdventure(self, to, **kwargs)
 

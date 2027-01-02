@@ -6,7 +6,7 @@ class WatchlistMixin:
             Also see :func:`~plexapi.myplex.MyPlexAccount.onWatchlist`.
 
             Parameters:
-                account (:class:`~plexapi.myplex.MyPlexAccount`, optional): Account to check item on the watchlist.
+                account (plexapi.myplex.MyPlexAccount | None): Account to check item on the watchlist.
                    Note: This is required if you are not connected to a Plex server instance using the admin account.
         """
         try:
@@ -20,7 +20,7 @@ class WatchlistMixin:
             Also see :func:`~plexapi.myplex.MyPlexAccount.addToWatchlist`.
 
             Parameters:
-                account (:class:`~plexapi.myplex.MyPlexAccount`, optional): Account to add item to the watchlist.
+                account (plexapi.myplex.MyPlexAccount | None): Account to add item to the watchlist.
                    Note: This is required if you are not connected to a Plex server instance using the admin account.
         """
         try:
@@ -35,7 +35,7 @@ class WatchlistMixin:
             Also see :func:`~plexapi.myplex.MyPlexAccount.removeFromWatchlist`.
 
             Parameters:
-                account (:class:`~plexapi.myplex.MyPlexAccount`, optional): Account to remove item from the watchlist.
+                account (plexapi.myplex.MyPlexAccount | None): Account to remove item from the watchlist.
                    Note: This is required if you are not connected to a Plex server instance using the admin account.
         """
         try:
@@ -50,7 +50,7 @@ class WatchlistMixin:
             objects for the available streaming services for this item.
 
             Parameters:
-                account (:class:`~plexapi.myplex.MyPlexAccount`, optional): Account used to retrieve availability.
+                account (plexapi.myplex.MyPlexAccount | None): Account used to retrieve availability.
                    Note: This is required if you are not connected to a Plex server instance using the admin account.
         """
         try:

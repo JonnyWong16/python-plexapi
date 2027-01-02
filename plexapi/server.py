@@ -34,11 +34,12 @@ class PlexServer(PlexObject):
         can also create an PlexServer instance from :class:`~plexapi.myplex.MyPlexAccount`.
 
         Parameters:
-            baseurl (str): Base url for to access the Plex Media Server (default: 'http://localhost:32400').
-            token (str): Required Plex authentication token to access the server.
-            session (requests.Session, optional): Use your own session object if you want to
+            baseurl (str | None): Base url for to access the Plex Media Server
+                (default: 'http://localhost:32400').
+            token (str | None): Required Plex authentication token to access the server.
+            session (requests.Session | None): Use your own session object if you want to
                 cache the http responses from the server.
-            timeout (int, optional): Timeout in seconds on initial connection to the server
+            timeout (int | None): Timeout in seconds on initial connection to the server
                 (default config.TIMEOUT).
 
         Attributes:
@@ -95,7 +96,7 @@ class PlexServer(PlexObject):
             voiceSearch (bool): True if voice search is enabled. (is this Google Voice search?)
             _baseurl (str): HTTP address of the client.
             _token (str): Token used to access this client.
-            _session (obj): Requests session object used to access this client.
+            _session (requests.sessions.Session): Requests session object used to access this client.
     """
     key = '/'
 
@@ -196,7 +197,7 @@ class PlexServer(PlexObject):
             This will only work with an unclaimed server on localhost or the same subnet.
 
             Parameters:
-                account (:class:`~plexapi.myplex.MyPlexAccount`): The account used to
+                account (plexapi.myplex.MyPlexAccount): The account used to
                     claim the server.
         """
         key = '/myplex/claim'
@@ -239,12 +240,12 @@ class PlexServer(PlexObject):
             Note: Only the admin account can switch to other users.
 
             Parameters:
-                user (:class:`~plexapi.myplex.MyPlexUser` or str): `MyPlexUser` object, username,
+                user (plexapi.myplex.MyPlexUser | str): `MyPlexUser` object, username,
                     email, or user id of the user to log in to the server.
-                session (requests.Session, optional): Use your own session object if you want to
+                session (requests.Session | None): Use your own session object if you want to
                     cache the http responses from the server. This will default to the same
                     session as the admin account if no new session is provided.
-                timeout (int, optional): Timeout in seconds on initial connection to the server.
+                timeout (int | None): Timeout in seconds on initial connection to the server.
                     This will default to the same timeout as the admin account if no new timeout
                     is provided.
 
@@ -345,7 +346,7 @@ class PlexServer(PlexObject):
             Returns list of :class:`~plexapi.library.Path` and :class:`~plexapi.library.File` objects.
 
             Parameters:
-                path (:class:`~plexapi.library.Path` or str, optional): Full path to browse.
+                path (plexapi.library.Path | str | None): Full path to browse.
                 includeFiles (bool): True to include files when browsing (Default).
                                      False to only return folders.
         """
@@ -367,7 +368,7 @@ class PlexServer(PlexObject):
             `files` is a list of :class:`~plexapi.library.File` objects.
 
             Parameters:
-                path (:class:`~plexapi.library.Path` or str, optional): Full path to walk.
+                path (plexapi.library.Path | str | None): Full path to walk.
         """
         paths = []
         files = []
@@ -390,7 +391,7 @@ class PlexServer(PlexObject):
         """ Returns True if the Plex server can browse the given path.
 
             Parameters:
-                path (:class:`~plexapi.library.Path` or str): Full path to browse.
+                path (plexapi.library.Path | str): Full path to browse.
         """
         if isinstance(path, Path):
             path = path.path
@@ -421,7 +422,7 @@ class PlexServer(PlexObject):
                 name (str): Name or machine identifier of the client to return.
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: Unknown client name.
+                plexapi.exceptions.NotFound: Unknown client name.
         """
         for client in self.clients():
             if client and (client.title == name or client.machineIdentifier == name):
@@ -435,27 +436,27 @@ class PlexServer(PlexObject):
 
             Parameters:
                 title (str): Title of the collection.
-                section (:class:`~plexapi.library.LibrarySection`, str): The library section to create the collection in.
-                items (List): Regular collections only, list of :class:`~plexapi.audio.Audio`,
+                section (plexapi.library.LibrarySection | str): The library section to create the collection in.
+                items (list[plexapi.base.PlexObject] | None): Regular collections only, list of :class:`~plexapi.audio.Audio`,
                     :class:`~plexapi.video.Video`, or :class:`~plexapi.photo.Photo` objects to be added to the collection.
                 smart (bool): True to create a smart collection. Default False.
-                limit (int): Smart collections only, limit the number of items in the collection.
-                libtype (str): Smart collections only, the specific type of content to filter
+                limit (int | None): Smart collections only, limit the number of items in the collection.
+                libtype (str | None): Smart collections only, the specific type of content to filter
                     (movie, show, season, episode, artist, album, track, photoalbum, photo).
-                sort (str or list, optional): Smart collections only, a string of comma separated sort fields
+                sort (str | list | None): Smart collections only, a string of comma separated sort fields
                     or a list of sort fields in the format ``column:dir``.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
-                filters (dict): Smart collections only, a dictionary of advanced filters.
+                filters (dict | None): Smart collections only, a dictionary of advanced filters.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
                 **kwargs (dict): Smart collections only, additional custom filters to apply to the
                     search results. See :func:`~plexapi.library.LibrarySection.search` for more info.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When no items are included to create the collection.
-                :class:`plexapi.exceptions.BadRequest`: When mixing media types in the collection.
+                plexapi.exceptions.BadRequest: When no items are included to create the collection.
+                plexapi.exceptions.BadRequest: When mixing media types in the collection.
 
             Returns:
-                :class:`~plexapi.collection.Collection`: A new instance of the created Collection.
+                plexapi.collection.Collection: A new instance of the created Collection.
 
             Example:
 
@@ -491,32 +492,32 @@ class PlexServer(PlexObject):
 
             Parameters:
                 title (str): Title of the playlist.
-                section (:class:`~plexapi.library.LibrarySection`, str): Smart playlists and m3u import only,
+                section (plexapi.library.LibrarySection | str | None): Smart playlists and m3u import only,
                     the library section to create the playlist in.
-                items (List): Regular playlists only, list of :class:`~plexapi.audio.Audio`,
+                items (list[plexapi.base.PlexObject] | None): Regular playlists only, list of :class:`~plexapi.audio.Audio`,
                     :class:`~plexapi.video.Video`, or :class:`~plexapi.photo.Photo` objects to be added to the playlist.
                 smart (bool): True to create a smart playlist. Default False.
-                limit (int): Smart playlists only, limit the number of items in the playlist.
-                libtype (str): Smart playlists only, the specific type of content to filter
+                limit (int | None): Smart playlists only, limit the number of items in the playlist.
+                libtype (str | None): Smart playlists only, the specific type of content to filter
                     (movie, show, season, episode, artist, album, track, photoalbum, photo).
-                sort (str or list, optional): Smart playlists only, a string of comma separated sort fields
+                sort (str | list | None): Smart playlists only, a string of comma separated sort fields
                     or a list of sort fields in the format ``column:dir``.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
-                filters (dict): Smart playlists only, a dictionary of advanced filters.
+                filters (dict | None): Smart playlists only, a dictionary of advanced filters.
                     See :func:`~plexapi.library.LibrarySection.search` for more info.
-                m3ufilepath (str): Music playlists only, the full file path to an m3u file to import.
+                m3ufilepath (str | None): Music playlists only, the full file path to an m3u file to import.
                     Note: This will overwrite any playlist previously created from the same m3u file.
                 **kwargs (dict): Smart playlists only, additional custom filters to apply to the
                     search results. See :func:`~plexapi.library.LibrarySection.search` for more info.
 
             Raises:
-                :class:`plexapi.exceptions.BadRequest`: When no items are included to create the playlist.
-                :class:`plexapi.exceptions.BadRequest`: When mixing media types in the playlist.
-                :class:`plexapi.exceptions.BadRequest`: When attempting to import m3u file into non-music library.
-                :class:`plexapi.exceptions.BadRequest`: When failed to import m3u file.
+                plexapi.exceptions.BadRequest: When no items are included to create the playlist.
+                plexapi.exceptions.BadRequest: When mixing media types in the playlist.
+                plexapi.exceptions.BadRequest: When attempting to import m3u file into non-music library.
+                plexapi.exceptions.BadRequest: When failed to import m3u file.
 
             Returns:
-                :class:`~plexapi.playlist.Playlist`: A new instance of the created Playlist.
+                plexapi.playlist.Playlist: A new instance of the created Playlist.
 
             Example:
 
@@ -555,7 +556,7 @@ class PlexServer(PlexObject):
         """ Creates and returns a new :class:`~plexapi.playqueue.PlayQueue`.
 
             Parameters:
-                item (Media or Playlist): Media or playlist to add to PlayQueue.
+                item (plexapi.media.Media | plexapi.playlist.Playlist): Media or playlist to add to PlayQueue.
                 kwargs (dict): See `~plexapi.playqueue.PlayQueue.create`.
         """
         return PlayQueue.create(self, item, **kwargs)
@@ -564,7 +565,7 @@ class PlexServer(PlexObject):
         """ Download databases.
 
             Parameters:
-                savepath (str): Defaults to current working dir.
+                savepath (str | None): Defaults to current working dir.
                 unpack (bool): Unpack the zip file.
                 showstatus(bool): Display a progressbar.
         """
@@ -576,7 +577,7 @@ class PlexServer(PlexObject):
         """ Download server logs.
 
             Parameters:
-                savepath (str): Defaults to current working dir.
+                savepath (str | None): Defaults to current working dir.
                 unpack (bool): Unpack the zip file.
                 showstatus(bool): Display a progressbar.
         """
@@ -655,8 +656,8 @@ class PlexServer(PlexObject):
             amount so this functions doesn't iterate over all results on the server.
 
             Parameters:
-                maxresults (int): Only return the specified number of results (optional).
-                mindate (datetime): Min datetime to return results from. This really helps speed
+                maxresults (int | None): Only return the specified number of results.
+                mindate (datetime | None): Min datetime to return results from. This really helps speed
                     up the result listing. For example: datetime.now() - timedelta(days=7)
                 ratingKey (int/str) Request history for a specific ratingKey item.
                 accountID (int/str) Request history for a specific account ID.
@@ -679,11 +680,11 @@ class PlexServer(PlexObject):
         """ Returns a list of all :class:`~plexapi.playlist.Playlist` objects on the server.
 
             Parameters:
-                playlistType (str, optional): The type of playlists to return (audio, video, photo).
+                playlistType (str | None): The type of playlists to return (audio, video, photo).
                     Default returns all playlists.
-                sectionId (int, optional): The section ID (key) of the library to search within.
-                title (str, optional): General string query to search for. Partial string matches are allowed.
-                sort (str or list, optional): A string of comma separated sort fields in the format ``column:dir``.
+                sectionId (int | None): The section ID (key) of the library to search within.
+                title (str | None): General string query to search for. Partial string matches are allowed.
+                sort (str | list | None): A string of comma separated sort fields in the format ``column:dir``.
         """
         args = {}
         if playlistType is not None:
@@ -706,7 +707,7 @@ class PlexServer(PlexObject):
                 title (str): Title of the playlist to return.
 
             Raises:
-                :exc:`~plexapi.exceptions.NotFound`: Unable to find playlist.
+                plexapi.exceptions.NotFound: Unable to find playlist.
         """
         try:
             return self.playlists(title=title, title__iexact=title)[0]
@@ -772,11 +773,11 @@ class PlexServer(PlexObject):
 
             Parameters:
                 query (str): Query to use when searching your library.
-                mediatype (str, optional): Limit your search to the specified media type.
+                mediatype (str | None): Limit your search to the specified media type.
                     actor, album, artist, autotag, collection, director, episode, game, genre,
                     movie, photo, photoalbum, place, playlist, shared, show, tag, track
-                limit (int, optional): Limit to the specified number of results per Hub.
-                sectionId (int, optional): The section ID (key) of the library to search within.
+                limit (int | None): Limit to the specified number of results per Hub.
+                sectionId (int | None): The section ID (key) of the library to search within.
         """
         results = []
         params = {
@@ -822,11 +823,11 @@ class PlexServer(PlexObject):
                 >> pip install websocket-client
 
             Parameters:
-                callback (func): Callback function to call on received messages.
-                callbackError (func): Callback function to call on errors.
+                callback (Callable[[dict], None] | None): Callback function to call on received messages.
+                callbackError (Callable[[Exception], None] | None): Callback function to call on errors.
 
             Raises:
-                :exc:`~plexapi.exception.Unsupported`: Websocket-client not installed.
+                plexapi.exception.Unsupported: Websocket-client not installed.
         """
         notifier = AlertListener(self, callback, callbackError)
         notifier.start()
@@ -844,14 +845,14 @@ class PlexServer(PlexObject):
                     The URL can be an online image.
                 height (int): Height to transcode the image to.
                 width (int): Width to transcode the image to.
-                opacity (int, optional): Change the opacity of the image (0 to 100)
-                saturation (int, optional): Change the saturation of the image (0 to 100).
-                blur (int, optional): The blur to apply to the image in pixels (e.g. 3).
-                background (str, optional): The background hex colour to apply behind the opacity (e.g. '000000').
-                blendColor (str, optional): The hex colour to blend the image with (e.g. '000000').
-                minSize (bool, optional): Maintain smallest dimension. Default True.
-                upscale (bool, optional): Upscale the image if required. Default True.
-                imageFormat (str, optional): 'jpeg' (default) or 'png'.
+                opacity (int | None): Change the opacity of the image (0 to 100)
+                saturation (int | None): Change the saturation of the image (0 to 100).
+                blur (int | None): The blur to apply to the image in pixels (e.g. 3).
+                background (str | None): The background hex colour to apply behind the opacity (e.g. '000000').
+                blendColor (str | None): The hex colour to blend the image with (e.g. '000000').
+                minSize (bool | None): Maintain smallest dimension. Default True.
+                upscale (bool | None): Upscale the image if required. Default True.
+                imageFormat (str | None): 'jpeg' (default) or 'png'.
         """
         params = {
             'url': imageUrl,
@@ -903,8 +904,8 @@ class PlexServer(PlexObject):
     def _allowMediaDeletion(self, toggle=False):
         """ Toggle allowMediaDeletion.
             Parameters:
-                toggle (bool): True enables Media Deletion
-                               False or None disable Media Deletion (Default)
+                toggle (bool): True enables Media Deletion.
+                    False disables Media Deletion (Default)
         """
         if self.allowMediaDeletion and toggle is False:
             log.debug('Plex is currently allowed to delete media. Toggling off.')
@@ -924,9 +925,9 @@ class PlexServer(PlexObject):
             with the Plex server dashboard bandwidth data.
 
             Parameters:
-                timespan (str, optional): The timespan to bin the bandwidth data. Default is seconds.
+                timespan (str | None): The timespan to bin the bandwidth data. Default is seconds.
                     Available timespans: seconds, hours, days, weeks, months.
-                **kwargs (dict, optional): Any of the available filters that can be applied to the bandwidth data.
+                **kwargs (dict): Any of the available filters that can be applied to the bandwidth data.
                     The time frame (at) and bytes can also be filtered using less than or greater than (see examples below).
 
                     * accountID (int): The :class:`~plexapi.server.SystemAccount` ID to filter.
@@ -943,7 +944,7 @@ class PlexServer(PlexObject):
                         Default returns all local and remote bandwidth.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: When applying an invalid timespan or unknown filter.
+                plexapi.exceptions.BadRequest: When applying an invalid timespan or unknown filter.
 
             Example:
 
@@ -1019,9 +1020,9 @@ class PlexServer(PlexObject):
         """ Build the Plex Web URL for the object.
 
             Parameters:
-                base (str): The base URL before the fragment (``#!``).
+                base (str | None): The base URL before the fragment (``#!``).
                     Default is https://app.plex.tv/desktop.
-                endpoint (str): The Plex Web URL endpoint.
+                endpoint (str | None): The Plex Web URL endpoint.
                     None for server, 'playlist' for playlists, 'details' for all other media types.
                 **kwargs (dict): Dictionary of URL parameters.
         """
@@ -1037,9 +1038,9 @@ class PlexServer(PlexObject):
         """ Returns the Plex Web URL for the server.
 
             Parameters:
-                base (str): The base URL before the fragment (``#!``).
+                base (str | None): The base URL before the fragment (``#!``).
                     Default is https://app.plex.tv/desktop.
-                playlistTab (str): The playlist tab (audio, video, photo). Only used for the playlist URL.
+                playlistTab (str | None): The playlist tab (audio, video, photo). Only used for the playlist URL.
         """
         if playlistTab is not None:
             params = {'source': 'playlists', 'pivot': f'playlists.{playlistTab}'}
@@ -1055,8 +1056,8 @@ class Account(PlexObject):
         object is terribly useful except unless you were needed this information while offline.
 
         Parameters:
-            server (:class:`~plexapi.server.PlexServer`): PlexServer this account is connected to (optional)
-            data (ElementTree): Response from PlexServer used to build this object (optional).
+            server (plexapi.server.PlexServer): PlexServer this account is connected to.
+            data (ElementTree.Element): Response from PlexServer used to build this object.
 
         Attributes:
             mappingError (str): Unknown
