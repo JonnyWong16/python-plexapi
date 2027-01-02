@@ -26,9 +26,9 @@ class PlayQueue(PlexObject):
         playQueueSourceURI (str): Original URI used to create the PlayQueue.
         playQueueTotalCount (int): How many items in the PlayQueue.
         playQueueVersion (int): Version of the PlayQueue. Increments every time a change is made to the PlayQueue.
-        selectedItem (:class:`~plexapi.base.Playable`): Media object for the currently selected item.
+        selectedItem (plexapi.base.Playable): Media object for the currently selected item.
             None if it is outside the window of items returned by the server.
-        _server (:class:`~plexapi.server.PlexServer`): PlexServer associated with the PlayQueue.
+        _server (plexapi.server.PlexServer): PlexServer associated with the PlayQueue.
         size (int): Alias for playQueueTotalCount.
     """
 
@@ -116,14 +116,14 @@ class PlayQueue(PlexObject):
         """Retrieve an existing :class:`~plexapi.playqueue.PlayQueue` by identifier.
 
         Parameters:
-            server (:class:`~plexapi.server.PlexServer`): Server you are connected to.
+            server (plexapi.server.PlexServer): Server you are connected to.
             playQueueID (int): Identifier of an existing PlayQueue.
-            own (bool, optional): If server should transfer ownership.
-            center (int, optional): The playQueueItemID of the center of the window. Does not change selectedItem.
-            window (int, optional): Number of items to return from each side of the center item.
-            includeBefore (bool, optional):
+            own (bool | None): If server should transfer ownership.
+            center (int | None): The playQueueItemID of the center of the window. Does not change selectedItem.
+            window (int | None): Number of items to return from each side of the center item.
+            includeBefore (bool | None):
                 Include items before the center, defaults True. Does not include center if False.
-            includeAfter (bool, optional):
+            includeAfter (bool | None):
                 Include items after the center, defaults True. Does not include center if False.
         """
         args = {
@@ -196,16 +196,16 @@ class PlayQueue(PlexObject):
         """Create and return a new :class:`~plexapi.playqueue.PlayQueue`.
 
         Parameters:
-            server (:class:`~plexapi.server.PlexServer`): Server you are connected to.
-            items (:class:`~plexapi.base.PlexPartialObject`):
+            server (plexapi.server.PlexServer): Server you are connected to.
+            items (plexapi.base.PlexPartialObject):
                 A media item or a list of media items.
-            startItem (:class:`~plexapi.base.Playable`, optional):
+            startItem (plexapi.base.Playable | None):
                 Media item in the PlayQueue where playback should begin.
-            shuffle (bool, optional): Start the playqueue shuffled.
-            repeat (bool, optional): Start the playqueue shuffled.
-            includeChapters (bool, optional): include Chapters.
-            includeRelated (bool, optional): include Related.
-            continuous (bool, optional): include additional items after the initial item.
+            shuffle (bool | None): Start the playqueue shuffled.
+            repeat (bool | None): Start the playqueue shuffled.
+            includeChapters (bool | None): include Chapters.
+            includeRelated (bool | None): include Related.
+            continuous (bool | None): include additional items after the initial item.
                 For a show this would be the next episodes, for a movie it does nothing.
             **kwargs (dict): Additional options to apply to the playqueue.
         """
@@ -234,7 +234,7 @@ class PlayQueue(PlexObject):
         radio stations when only the `key` string is available.
 
         Parameters:
-            server (:class:`~plexapi.server.PlexServer`): Server you are connected to.
+            server (plexapi.server.PlexServer): Server you are connected to.
             key (str): A station key as provided by :func:`~plexapi.library.LibrarySection.hubs()`
                 or :func:`~plexapi.audio.Artist.station()`
 
@@ -267,12 +267,12 @@ class PlayQueue(PlexObject):
         Items can only be added to the section immediately following the current playing item.
 
         Parameters:
-            item (:class:`~plexapi.base.Playable` or :class:`~plexapi.playlist.Playlist`): Single media item or Playlist.
-            playNext (bool, optional): If True, add this item to the front of the "Up Next" section.
+            item (plexapi.base.Playable | plexapi.playlist.Playlist): Single media item or Playlist.
+            playNext (bool | None): If True, add this item to the front of the "Up Next" section.
                 If False, the item will be appended to the end of the "Up Next" section.
                 Only has an effect if an item has already been added to the "Up Next" section.
                 See https://support.plex.tv/articles/202188298-play-queues/ for more details.
-            refresh (bool, optional): Refresh the PlayQueue from the server before updating.
+            refresh (bool | None): Refresh the PlayQueue from the server before updating.
         """
         if refresh:
             self.refresh()
@@ -298,10 +298,10 @@ class PlayQueue(PlexObject):
         the item will be placed immediately after the specified item.
 
         Parameters:
-            item (:class:`~plexapi.base.Playable`): An existing item in the PlayQueue to move.
-            afterItemID (:class:`~plexapi.base.Playable`, optional): A different item in the PlayQueue.
+            item (plexapi.base.Playable): An existing item in the PlayQueue to move.
+            after (plexapi.base.Playable | None): A different item in the PlayQueue.
                 If provided, `item` will be placed in the PlayQueue after this item.
-            refresh (bool, optional): Refresh the PlayQueue from the server before updating.
+            refresh (bool | None): Refresh the PlayQueue from the server before updating.
         """
         args = {}
 
@@ -325,8 +325,8 @@ class PlayQueue(PlexObject):
         """Remove an item from the PlayQueue.
 
         Parameters:
-            item (:class:`~plexapi.base.Playable`): An existing item in the PlayQueue to move.
-            refresh (bool, optional): Refresh the PlayQueue from the server before updating.
+            item (plexapi.base.Playable): An existing item in the PlayQueue to move.
+            refresh (bool | None): Refresh the PlayQueue from the server before updating.
         """
         if refresh:
             self.refresh()

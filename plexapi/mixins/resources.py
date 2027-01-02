@@ -37,8 +37,8 @@ class ArtMixin(ArtUrlMixin, ArtLockMixin):
         """ Upload a background artwork from a url or filepath.
 
             Parameters:
-                url (str): The full URL to the image to upload.
-                filepath (str): The full file path to the image to upload or file-like object.
+                url (str | None): The full URL to the image to upload.
+                filepath (str | None): The full file path to the image to upload or file-like object.
         """
         if url:
             key = f'/library/metadata/{self.ratingKey}/arts?url={quote_plus(url)}'
@@ -53,7 +53,7 @@ class ArtMixin(ArtUrlMixin, ArtLockMixin):
         """ Set the background artwork for a Plex object.
 
             Parameters:
-                art (:class:`~plexapi.media.Art`): The art object to select.
+                art (plexapi.media.Art): The art object to select.
         """
         art.select()
         return self
@@ -102,8 +102,8 @@ class LogoMixin(LogoUrlMixin, LogoLockMixin):
         """ Upload a logo from a url or filepath.
 
             Parameters:
-                url (str): The full URL to the image to upload.
-                filepath (str): The full file path to the image to upload or file-like object.
+                url (str | None): The full URL to the image to upload.
+                filepath (str | None): The full file path to the image to upload or file-like object.
         """
         if url:
             key = f'/library/metadata/{self.ratingKey}/clearLogos?url={quote_plus(url)}'
@@ -118,7 +118,7 @@ class LogoMixin(LogoUrlMixin, LogoLockMixin):
         """ Set the logo for a Plex object.
 
             Parameters:
-                logo (:class:`~plexapi.media.Logo`): The logo object to select.
+                logo (plexapi.media.Logo): The logo object to select.
         """
         logo.select()
         return self
@@ -168,8 +168,8 @@ class PosterMixin(PosterUrlMixin, PosterLockMixin):
         """ Upload a poster from a url or filepath.
 
             Parameters:
-                url (str): The full URL to the image to upload.
-                filepath (str): The full file path to the image to upload or file-like object.
+                url (str | None): The full URL to the image to upload.
+                filepath (str | None): The full file path to the image to upload or file-like object.
         """
         if url:
             key = f'/library/metadata/{self.ratingKey}/posters?url={quote_plus(url)}'
@@ -184,7 +184,7 @@ class PosterMixin(PosterUrlMixin, PosterLockMixin):
         """ Set the poster for a Plex object.
 
             Parameters:
-                poster (:class:`~plexapi.media.Poster`): The poster object to select.
+                poster (plexapi.media.Poster): The poster object to select.
         """
         poster.select()
         return self
@@ -233,8 +233,8 @@ class SquareArtMixin(SquareArtUrlMixin, SquareArtLockMixin):
         """ Upload a square art from a url or filepath.
 
             Parameters:
-                url (str): The full URL to the image to upload.
-                filepath (str): The full file path to the image to upload or file-like object.
+                url (str | None): The full URL to the image to upload.
+                filepath (str | None): The full file path to the image to upload or file-like object.
         """
         if url:
             key = f'/library/metadata/{self.ratingKey}/squareArts?url={quote_plus(url)}'
@@ -249,7 +249,7 @@ class SquareArtMixin(SquareArtUrlMixin, SquareArtLockMixin):
         """ Set the square art for a Plex object.
 
             Parameters:
-                squareArt (:class:`~plexapi.media.SquareArt`): The square art object to select.
+                squareArt (plexapi.media.SquareArt): The square art object to select.
         """
         squareArt.select()
         return self
@@ -296,9 +296,9 @@ class ThemeMixin(ThemeUrlMixin, ThemeLockMixin):
             Warning: Themes cannot be deleted using PlexAPI!
 
             Parameters:
-                url (str): The full URL to the theme to upload.
-                filepath (str): The full file path to the theme to upload or file-like object.
-                timeout (int, optional): Timeout, in seconds, to use when uploading themes to the server.
+                url (str | None): The full URL to the theme to upload.
+                filepath (str | None): The full file path to the theme to upload or file-like object.
+                timeout (int | None): Timeout, in seconds, to use when uploading themes to the server.
                     (default config.TIMEOUT).
         """
         if url:
@@ -314,7 +314,7 @@ class ThemeMixin(ThemeUrlMixin, ThemeLockMixin):
         """ Set the theme for a Plex object.
 
             Raises:
-                :exc:`~plexapi.exceptions.NotImplementedError`: Themes cannot be set through the API.
+                plexapi.exceptions.NotImplementedError: Themes cannot be set through the API.
         """
         raise NotImplementedError(
             'Themes cannot be set through the API. '

@@ -11,7 +11,7 @@ class SplitMergeMixin:
         """ Merge other Plex objects into the current object.
 
             Parameters:
-                ratingKeys (list): A list of rating keys to merge.
+                ratingKeys (list[int]): A list of rating keys to merge.
         """
         if not isinstance(ratingKeys, list):
             ratingKeys = str(ratingKeys).split(',')

@@ -50,9 +50,9 @@ class SyncItem(PlexObject):
         title (str): the title which you've set when created the sync item.
         metadataType (str): the type of media which hides inside, can be `episode`, `movie`, etc.
         contentType (str): basic type of the content: `video` or `audio`.
-        status (:class:`~plexapi.sync.Status`): current status of the sync.
-        mediaSettings (:class:`~plexapi.sync.MediaSettings`): media transcoding settings used for the item.
-        policy (:class:`~plexapi.sync.Policy`): the policy of which media to sync.
+        status (plexapi.sync.Status): current status of the sync.
+        mediaSettings (plexapi.sync.MediaSettings): media transcoding settings used for the item.
+        policy (plexapi.sync.Policy): the policy of which media to sync.
         location (str): plex-style library url with all required filters / sorting.
     """
     TAG = 'SyncItem'
@@ -93,7 +93,7 @@ class SyncItem(PlexObject):
             any SyncItem where it presented).
 
             Parameters:
-                media (base.Playable): the media to be marked as downloaded.
+                media (plexapi.base.Playable): the media to be marked as downloaded.
         """
         url = f'/sync/{self.clientIdentifier}/item/{media.ratingKey}/downloaded'
         media._server.query(url, method=requests.put)
@@ -111,7 +111,7 @@ class SyncList(PlexObject):
 
         Attributes:
             clientId (str): an identifier of the client.
-            items (List<:class:`~plexapi.sync.SyncItem`>): list of registered items to sync.
+            items (list[plexapi.sync.SyncItem]): list of registered items to sync.
     """
     key = 'https://plex.tv/devices/{clientId}/sync_items'
     TAG = 'SyncList'
@@ -200,7 +200,7 @@ class MediaSettings:
                 videoQuality (int): idx of quality of the video, one of VIDEO_QUALITY_* values defined in this module.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: When provided unknown video quality.
+                plexapi.exceptions.BadRequest: When provided unknown video quality.
         """
         if videoQuality == VIDEO_QUALITY_ORIGINAL:
             return MediaSettings('', '', '')
@@ -230,7 +230,7 @@ class MediaSettings:
                                   module.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: When provided unknown video quality.
+                plexapi.exceptions.BadRequest: When provided unknown video quality.
         """
         if resolution in PHOTO_QUALITIES:
             return MediaSettings(photoQuality=PHOTO_QUALITIES[resolution], photoResolution=resolution)
@@ -258,11 +258,11 @@ class Policy:
             value.
 
             Parameters:
-                limit (int): limit items by count.
+                limit (int | None): limit items by count.
                 unwatched (bool): if True then watched items wouldn't be synced.
 
             Returns:
-                :class:`~plexapi.sync.Policy`.
+                plexapi.sync.Policy.
         """
         scope = 'all'
         if limit is None:

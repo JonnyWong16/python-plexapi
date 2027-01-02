@@ -164,8 +164,8 @@ def cast(func, value):
         only support str, int, float, bool. Should be extended if needed.
 
         Parameters:
-            func (func): Callback function to used cast to type (int, bool, float).
-            value (any): value to be cast and returned.
+            func (Callable[[Any], Any]): Callback function used to cast the value to the given type (int, bool, float).
+            value (Any): value to be cast and returned.
     """
     if value is None:
         return value
@@ -211,9 +211,9 @@ def rget(obj, attrstr, default=None, delim='.'):  # pragma: no cover
         influenced by the lookups used in Django templates.
 
         Parameters:
-            obj (any): Object to start the lookup in (dict, obj, list, tuple, etc).
+            obj (Any): Object to start the lookup in (dict, obj, list, tuple, etc).
             attrstr (str): String to lookup (ex: 'foo.bar.baz.value')
-            default (any): Default value to return if not found.
+            default (Any | None): Default value to return if not found.
             delim (str): Delimiter separating keys in attrstr.
     """
     try:
@@ -242,7 +242,7 @@ def searchType(libtype):
             libtype (str): LibType to lookup (See :data:`~plexapi.utils.SEARCHTYPES`)
 
         Raises:
-            :exc:`~plexapi.exceptions.NotFound`: Unknown libtype
+            plexapi.exceptions.NotFound: Unknown libtype
     """
     libtype = str(libtype)
     try:
@@ -260,7 +260,7 @@ def reverseSearchType(libtype):
             libtype (int): Integer value of the library type.
 
         Raises:
-            :exc:`~plexapi.exceptions.NotFound`: Unknown libtype
+            plexapi.exceptions.NotFound: Unknown libtype
     """
     try:
         return REVERSESEARCHTYPES[int(libtype)]
@@ -277,7 +277,7 @@ def tagType(tag):
             tag (str): Tag to lookup (See :data:`~plexapi.utils.TAGTYPES`)
 
         Raises:
-            :exc:`~plexapi.exceptions.NotFound`: Unknown tag
+            plexapi.exceptions.NotFound: Unknown tag
     """
     tag = str(tag)
     try:
@@ -295,7 +295,7 @@ def reverseTagType(tag):
             tag (int): Integer value of the library tag type.
 
         Raises:
-            :exc:`~plexapi.exceptions.NotFound`: Unknown tag
+            plexapi.exceptions.NotFound: Unknown tag
     """
     try:
         return REVERSETAGTYPES[int(tag)]
@@ -310,7 +310,7 @@ def threaded(callback, listargs):
         to <callback> is called concurrently in their own separate threads.
 
         Parameters:
-            callback (func): Callback function to apply to each set of `*args`.
+            callback (Callable[..., Any]): Callback function to apply to each set of `*args`.
             listargs (list): List of lists; `*args` to pass each thread.
     """
     threads, results = [], []
@@ -333,7 +333,7 @@ def setDatetimeTimezone(value):
     """ Sets the timezone to use when converting values with :func:`toDatetime`.
 
         Parameters:
-            value (bool, str):
+            value (bool | str):
                 - ``False`` or ``None`` to disable timezone (default).
                 - ``True`` or ``"local"`` to use the local timezone.
                 - A valid IANA timezone (e.g. ``UTC`` or ``America/New_York``).
@@ -394,7 +394,7 @@ def toDatetime(value, format=None):
 
         Parameters:
             value (str): value to return as a datetime
-            format (str): Format to pass strftime (optional; if value is a str).
+            format (str | None): Format to pass strftime (only used if value is a str).
     """
     if value is not None:
         tzinfo = DATETIME_TIMEZONE
@@ -418,7 +418,7 @@ def millisecondToHumanstr(milliseconds):
     """ Returns human readable time duration [D day[s], ]HH:MM:SS.UUU from milliseconds.
 
         Parameters:
-            milliseconds (str, int): time duration in milliseconds.
+            milliseconds (str | int): time duration in milliseconds.
     """
     milliseconds = int(milliseconds)
     if milliseconds < 0:
@@ -435,8 +435,8 @@ def toList(value, itemcast=None, delim=','):
 
         Parameters:
             value (str): comma delimited string to convert to list.
-            itemcast (func): Function to cast each list item to (default str).
-            delim (str): string delimiter (optional; default ',').
+            itemcast (Callable[[str], Any] | None): Function to cast each list item to (default str).
+            delim (str): string delimiter (default ',').
     """
     value = value or ''
     itemcast = itemcast or str
@@ -461,15 +461,15 @@ def downloadSessionImages(server, filename=None, height=150, width=150,
     """ Helper to download a bif image or thumb.url from plex.server.sessions.
 
        Parameters:
-           filename (str): default to None,
+           filename (str | None): default to None,
            height (int): Height of the image.
            width (int): width of the image.
            opacity (int): Opacity of the resulting image (possibly deprecated).
            saturation (int): Saturating of the resulting image.
 
        Returns:
-            {'hellowlol': {'filepath': '<filepath>', 'url': 'http://<url>'},
-            {'<username>': {filepath, url}}, ...
+            dict[str, dict]: dict of username to dict containing the downloaded
+                image ``filepath`` and source ``url``.
     """
     info = {}
     for media in server.sessions():
@@ -497,8 +497,8 @@ def download(url, token, filename=None, savepath=None, session=None, chunksize=4
        Parameters:
             url (str): URL where the content be reached.
             token (str): Plex auth token to include in headers.
-            filename (str): Filename of the downloaded file, default None.
-            savepath (str): Defaults to current working dir.
+            filename (str | None): Filename of the downloaded file, default None.
+            savepath (str | None): Defaults to current working dir.
             chunksize (int): What chunksize read/write at the time.
             mocked (bool): Helper to do everything except write the file.
             unpack (bool): Unpack the zip file.
@@ -603,9 +603,9 @@ def createMyPlexDevice(headers=None, account=None, timeout=10):  # pragma: no co
     """ Helper function to create a new MyPlexDevice. Returns a new MyPlexDevice instance.
 
         Parameters:
-            headers (dict): Provide the X-Plex- headers for the new device.
+            headers (dict | None): Provide the X-Plex- headers for the new device.
                 A unique X-Plex-Client-Identifier is required or one will be generated if not provided.
-            account (MyPlexAccount): The Plex account to create the device on.
+            account (plexapi.myplex.MyPlexAccount | None): The Plex account to create the device on.
             timeout (int): Timeout in seconds to wait for device login.
     """
     from plexapi.myplex import MyPlexPinLogin
@@ -633,8 +633,8 @@ def plexOAuth(headers, forwardUrl=None, timeout=120):  # pragma: no cover
         Parameters:
             headers (dict): Provide the X-Plex- headers for the new device.
                 A unique X-Plex-Client-Identifier is required or one will be generated if not provided.
-            forwardUrl (str, optional): The url to redirect the client to after login.
-            timeout (int, optional): Timeout in seconds to wait for user login. Default 120 seconds.
+            forwardUrl (str | None): The url to redirect the client to after login.
+            timeout (int | None): Timeout in seconds to wait for user login. Default 120 seconds.
     """
     from plexapi.myplex import MyPlexAccount, MyPlexPinLogin
 
@@ -661,13 +661,14 @@ def plexJWTAuth(headers=None, forwardUrl=None, timeout=120, keypair=(None, None)
     """ Helper function for Plex JWT authentication using Plex OAuth. Returns a new MyPlexAccount instance.
 
         Parameters:
-            headers (dict, optional): Provide the X-Plex- headers for the new device.
+            headers (dict | None): Provide the X-Plex- headers for the new device.
                 A unique X-Plex-Client-Identifier is required or one will be generated if not provided.
-            forwardUrl (str, optional): The url to redirect the client to after login.
-            timeout (int, optional): Timeout in seconds to wait for user login. Default 120 seconds.
-            keypair (tuple, optional): A tuple of the ED25519 (privateKey, publicKey) to use for signing the JWT.
+            forwardUrl (str | None): The url to redirect the client to after login.
+            timeout (int | None): Timeout in seconds to wait for user login. Default 120 seconds.
+            keypair (tuple[str | bytes | None]): A tuple of the full file paths (str) to the ED25519
+                private and public key pair or the raw keys themselves (bytes) to use for signing the JWT.
                 If not provided, a new keypair will be generated and saved to 'private.key' and 'public.key'.
-            scopes (list[str], optional): List of scopes to request in the JWT.
+            scopes (list[str] | None): List of scopes to request in the JWT.
     """
     from plexapi.myplex import MyPlexAccount, MyPlexJWTLogin
 

@@ -21,15 +21,16 @@ class PlexClient(PlexObject):
         https://github.com/plexinc/plex-media-player/wiki/Remote-control-API
 
         Parameters:
-            server (:class:`~plexapi.server.PlexServer`): PlexServer this client is connected to (optional).
-            data (ElementTree): Response from PlexServer used to build this object (optional).
-            initpath (str): Path used to generate data.
-            baseurl (str): HTTP URL to connect directly to this client.
-            identifier (str): The resource/machine identifier for the desired client.
-                May be necessary when connecting to a specific proxied client (optional).
-            token (str): X-Plex-Token used for authentication (optional).
-            session (:class:`~requests.Session`): requests.Session object if you want more control (optional).
-            timeout (int): timeout in seconds on initial connect to client (default config.TIMEOUT).
+            server (plexapi.server.PlexServer | None): PlexServer this client is connected to.
+            data (ElementTree.Element | None): Response from PlexServer used to build this object.
+            initpath (str | None): Path used to generate data.
+            baseurl (str | None): HTTP URL to connect directly to this client.
+            identifier (str | None): The resource/machine identifier for the desired client.
+                May be necessary when connecting to a specific proxied client.
+            token (str | None): X-Plex-Token used for authentication.
+            session (requests.Session | None): requests.Session object if you want more control.
+            timeout (int | None): timeout in seconds on initial connect to client
+                (default config.TIMEOUT).
 
         Attributes:
             TAG (str): 'Player'
@@ -42,11 +43,11 @@ class PlexClient(PlexObject):
             platformVersion (str): Description
             product (str): Client Product (Plex for iOS, etc).
             protocol (str): Always seems ot be 'plex'.
-            protocolCapabilities (list<str>): List of client capabilities (navigation, playback,
+            protocolCapabilities (list[str]): List of client capabilities (navigation, playback,
                 timeline, mirror, playqueues).
             protocolVersion (str): Protocol version (1, future proofing?)
-            server (:class:`~plexapi.server.PlexServer`): Server this client is connected to.
-            session (:class:`~requests.Session`): Session object used for connection.
+            server (plexapi.server.PlexServer): Server this client is connected to.
+            session (requests.Session): Session object used for connection.
             state (str): Unknown
             title (str): Name of this client (Johns iPhone, etc).
             token (str): X-Plex-Token used for authentication
@@ -54,7 +55,7 @@ class PlexClient(PlexObject):
             version (str): Device version (4.6.1, etc).
             _baseurl (str): HTTP address of the client.
             _token (str): Token used to access this client.
-            _session (obj): Requests session object used to access this client.
+            _session (requests.sessions.Session): Requests session object used to access this client.
             _proxyThroughServer (bool): Set to True after calling
                 :func:`~plexapi.client.PlexClient.proxyThroughServer` (default False).
     """
@@ -94,8 +95,8 @@ class PlexClient(PlexObject):
             populated from a PlexServer.
 
             Raises:
-                :exc:`~plexapi.exceptions.Unsupported`: When the client was not built from a URL.
-                :exc:`~plexapi.exceptions.NotFound`: When the client does not answer, or its
+                plexapi.exceptions.Unsupported: When the client was not built from a URL.
+                plexapi.exceptions.NotFound: When the client does not answer, or its
                     response has no player (with the expected identifier, if one is set).
         """
         if not self.key:
@@ -170,10 +171,12 @@ class PlexClient(PlexObject):
             Useful if you do not wish to connect directly to the Client device itself.
 
             Parameters:
-                value (bool): Enable or disable proxying (optional, default True).
+                value (bool): Enable or disable proxying (default True).
+                server (plexapi.server.PlexServer | None): Use the specified server
+                    to proxy commands instead of the current server.
 
             Raises:
-                :exc:`~plexapi.exceptions.Unsupported`: Cannot use client proxy with unknown server.
+                plexapi.exceptions.Unsupported: Cannot use client proxy with unknown server.
         """
         if server:
             self._server = server
@@ -211,11 +214,11 @@ class PlexClient(PlexObject):
 
             Parameters:
                 command (str): Command to be sent in for format '<controller>/<command>'.
-                proxy (bool): Set True to proxy this command through the PlexServer.
+                proxy (bool | None): Set True to proxy this command through the PlexServer.
                 **params (dict): Additional GET parameters to include with the command.
 
             Raises:
-                :exc:`~plexapi.exceptions.Unsupported`: When we detect the client doesn't support this capability.
+                plexapi.exceptions.Unsupported: When we detect the client doesn't support this capability.
         """
         command = command.strip('/')
         controller = command.split('/')[0]
@@ -326,7 +329,7 @@ class PlexClient(PlexObject):
         """ Navigate directly to the specified media page.
 
             Parameters:
-                media (:class:`~plexapi.media.Media`): Media object to navigate to.
+                media (plexapi.media.Media): Media object to navigate to.
                 **params (dict): Additional GET parameters to include with the command.
         """
         server_url = media._server._baseurl.split(':')
@@ -492,12 +495,12 @@ class PlexClient(PlexObject):
         """ Create a playqueue and start playback of the specified media item.
 
             Parameters:
-                server (:class:`~plexapi.server.PlexServer`): Server you are connected to.
-                items (:class:`~plexapi.base.PlexPartialObject`):
+                server (plexapi.server.PlexServer): Server you are connected to.
+                items (plexapi.base.PlexPartialObject):
                     A media item or a list of media items.
-                offset (int, optional): Number of milliseconds at which to start playing with zero
+                offset (int | None): Number of milliseconds at which to start playing with zero
                     representing the beginning (default 0).
-                paused (bool, optional): Set True to pause playback,
+                paused (bool | None): Set True to pause playback,
                     default False to start playback immediately.
                 **params (dict): Additional options to apply to the playqueue.
                     See :func:`~plexapi.playqueue.PlayQueue.create` for available parameters.
@@ -522,7 +525,7 @@ class PlexClient(PlexObject):
             Use :func:`~plexapi.client.PlexClient.createPlayQueue` instead for modern clients.
 
             Parameters:
-                media (:class:`~plexapi.media.Media`): Media item to be played back
+                media (plexapi.media.Media): Media item to be played back
                     (movie, music, photo, playlist, playqueue).
                 offset (int): Number of milliseconds at which to start playing with zero
                     representing the beginning (default 0).
@@ -567,10 +570,11 @@ class PlexClient(PlexObject):
         """ Set multiple playback parameters at once.
 
             Parameters:
-                volume (int): Volume level (0-100; optional).
-                shuffle (int): Shuffle mode (0=off, 1=on; optional).
-                repeat (int): Repeat mode (0=off, 1=repeatone, 2=repeatall; optional).
-                mtype (str): Media type to take action against (optional music, photo, video).
+                volume (int | None): Volume level (0-100; optional).
+                shuffle (int | None): Shuffle mode (0=off, 1=on; optional).
+                repeat (int | None): Repeat mode (0=off, 1=repeatone, 2=repeatall; optional).
+                mtype (str): Media type to take action against; one of music, photo, video
+                    (Default: video).
         """
         params = {}
         if repeat is not None:
@@ -587,10 +591,11 @@ class PlexClient(PlexObject):
         """ Select multiple playback streams at once.
 
             Parameters:
-                audioStreamID (str): ID of the audio stream from the media object.
-                subtitleStreamID (str): ID of the subtitle stream from the media object.
-                videoStreamID (str): ID of the video stream from the media object.
-                mtype (str): Media type to take action against (optional music, photo, video).
+                audioStreamID (str | None): ID of the audio stream from the media object.
+                subtitleStreamID (str | None): ID of the subtitle stream from the media object.
+                videoStreamID (str | None): ID of the video stream from the media object.
+                mtype (str): Media type to take action against; one of music, photo, video
+                    (Default: video).
         """
         params = {}
         if audioStreamID is not None:
@@ -628,7 +633,7 @@ class PlexClient(PlexObject):
 
             Parameters:
                 includePaused (bool): Set True to treat currently paused items
-                                      as playing (optional; default True).
+                                      as playing (default True).
         """
         state = getattr(self.timeline, "state", None)
         return bool(state == 'playing' or (includePaused and state == 'paused'))

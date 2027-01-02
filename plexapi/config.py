@@ -26,7 +26,7 @@ class PlexConfig(ConfigParser):
             Parameters:
                 key (str): Configuration variable to load in the format '<section>.<variable>'.
                 default: Default value to use if key not found.
-                cast (func): Cast the value to the specified type before returning.
+                cast (Callable[[Any], Any] | None): Cast the value to the specified type before returning.
         """
         try:
             # First: check environment variable is set

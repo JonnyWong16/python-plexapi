@@ -17,9 +17,9 @@ class Video(PlexPartialObject, PlayedUnplayedMixin):
             addedAt (datetime): Datetime the item was added to the library.
             art (str): URL to artwork image (/library/metadata/<ratingKey>/art/<artid>).
             artBlurHash (str): BlurHash string for artwork image.
-            fields (List<:class:`~plexapi.media.Field`>): List of field objects.
+            fields (list[plexapi.media.Field]): List of field objects.
             guid (str): Plex GUID for the movie, show, season, episode, or clip (plex://movie/5d776b59ad5437001f79c6f8).
-            images (List<:class:`~plexapi.media.Image`>): List of image objects.
+            images (list[plexapi.media.Image]): List of image objects.
             key (str): API URL (/library/metadata/<ratingkey>).
             lastRatedAt (datetime): Datetime the item was last rated.
             lastViewedAt (datetime): Datetime the item was last played.
@@ -120,19 +120,19 @@ class Video(PlexPartialObject, PlayedUnplayedMixin):
             See https://support.plex.tv/articles/subtitle-search/.
 
             Parameters:
-                language (str, optional): Language code (ISO 639-1) of the subtitles to search for.
+                language (str): Language code (ISO 639-1) of the subtitles to search for.
                     Default 'en'.
-                hearingImpaired (int, optional): Search option for SDH subtitles.
+                hearingImpaired (int): Search option for SDH subtitles.
                     Default 0.
                     (0 = Prefer non-SDH subtitles, 1 = Prefer SDH subtitles,
                     2 = Only show SDH subtitles, 3 = Only show non-SDH subtitles)
-                forced (int, optional): Search option for forced subtitles.
+                forced (int): Search option for forced subtitles.
                     Default 0.
                     (0 = Prefer non-forced subtitles, 1 = Prefer forced subtitles,
                     2 = Only show forced subtitles, 3 = Only show non-forced subtitles)
 
             Returns:
-                List<:class:`~plexapi.media.SubtitleStream`>: List of SubtitleStream objects.
+                list[plexapi.media.SubtitleStream]: List of SubtitleStream objects.
         """
         params = {
             'language': language,
@@ -149,7 +149,7 @@ class Video(PlexPartialObject, PlayedUnplayedMixin):
             Note: This method is asynchronous and returns immediately before subtitles are fully downloaded.
 
             Parameters:
-                subtitleStream (:class:`~plexapi.media.SubtitleStream`):
+                subtitleStream (plexapi.media.SubtitleStream):
                     Subtitle object returned from :func:`~plexapi.video.Video.searchSubtitles`.
         """
         key = f'{self.key}/subtitles'
@@ -165,9 +165,9 @@ class Video(PlexPartialObject, PlayedUnplayedMixin):
             Embedded subtitles cannot be removed.
 
             Parameters:
-                subtitleStream (:class:`~plexapi.media.SubtitleStream`, optional): Subtitle object to remove.
-                streamID (int, optional): ID of the subtitle stream to remove.
-                streamTitle (str, optional): Title of the subtitle stream to remove.
+                subtitleStream (plexapi.media.SubtitleStream | None): Subtitle object to remove.
+                streamID (int | None): ID of the subtitle stream to remove.
+                streamTitle (str | None): Title of the subtitle stream to remove.
         """
         if subtitleStream is None:
             try:
@@ -186,25 +186,25 @@ class Video(PlexPartialObject, PlayedUnplayedMixin):
         """ Create an optimized version of the video.
 
             Parameters:
-                title (str, optional): Title of the optimized video.
-                target (str, optional): Target quality profile:
+                title (str): Title of the optimized video.
+                target (str): Target quality profile:
                     "Optimized for Mobile" ("mobile"), "Optimized for TV" ("tv"), "Original Quality" ("original"),
                     or custom quality profile name (default  "Custom: {deviceProfile}").
-                deviceProfile (str, optional): Custom quality device profile:
+                deviceProfile (str): Custom quality device profile:
                     "Android", "iOS", "Universal Mobile", "Universal TV", "Windows Phone", "Windows", "Xbox One".
                     Required if ``target`` is custom.
-                videoQuality (int, optional): Index of the quality profile, one of ``VIDEO_QUALITY_*``
+                videoQuality (int | None): Index of the quality profile, one of ``VIDEO_QUALITY_*``
                     values defined in the :mod:`~plexapi.sync` module. Only used if ``target`` is custom.
-                locationID (int or :class:`~plexapi.library.Location`, optional): Default -1 for
+                locationID (int | plexapi.library.Location): Default -1 for
                     "In folder with original items", otherwise a :class:`~plexapi.library.Location` object or ID.
                     See examples below.
-                limit (int, optional): Maximum count of items to optimize, unlimited if ``None``.
-                unwatched (bool, optional): ``True`` to only optimized unwatched videos.
+                limit (int | None): Maximum count of items to optimize, unlimited if ``None``.
+                unwatched (bool): ``True`` to only optimized unwatched videos.
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: Unknown quality profile target
+                plexapi.exceptions.BadRequest: Unknown quality profile target
                     or missing deviceProfile and videoQuality.
-                :exc:`~plexapi.exceptions.BadRequest`: Unknown location ID.
+                plexapi.exceptions.BadRequest: Unknown location ID.
 
             Example:
 
@@ -297,16 +297,16 @@ class Video(PlexPartialObject, PlayedUnplayedMixin):
             Parameters:
                 videoQuality (int): idx of quality of the video, one of VIDEO_QUALITY_* values defined in
                                     :mod:`~plexapi.sync` module.
-                client (:class:`~plexapi.myplex.MyPlexDevice`): sync destination, see
+                client (plexapi.myplex.MyPlexDevice | None): sync destination, see
                                                                :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                clientId (str): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                limit (int): maximum count of items to sync, unlimited if `None`.
+                clientId (str | None): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
+                limit (int | None): maximum count of items to sync, unlimited if `None`.
                 unwatched (bool): if `True` watched videos wouldn't be synced.
-                title (str): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
+                title (str | None): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
                              generated from metadata of current media.
 
             Returns:
-                :class:`~plexapi.sync.SyncItem`: an instance of created syncItem.
+                plexapi.sync.SyncItem: an instance of created syncItem.
         """
 
         from plexapi.sync import SyncItem, Policy, MediaSettings
@@ -339,44 +339,44 @@ class Movie(
             TYPE (str): 'movie'
             audienceRating (float): Audience rating (usually from Rotten Tomatoes).
             audienceRatingImage (str): Key to audience rating image (rottentomatoes://image.rating.spilled).
-            chapters (List<:class:`~plexapi.media.Chapter`>): List of chapter objects.
+            chapters (list[plexapi.media.Chapter]): List of chapter objects.
             chapterSource (str): Chapter source (agent; media; mixed).
-            collections (List<:class:`~plexapi.media.Collection`>): List of collection objects.
-            commonSenseMedia (:class:`~plexapi.media.CommonSenseMedia`): Common Sense Media object.
+            collections (list[plexapi.media.Collection]): List of collection objects.
+            commonSenseMedia (plexapi.media.CommonSenseMedia): Common Sense Media object.
             contentRating (str) Content rating (PG-13; NR; TV-G).
-            countries (List<:class:`~plexapi.media.Country`>): List of country objects.
-            directors (List<:class:`~plexapi.media.Director`>): List of director objects.
+            countries (list[plexapi.media.Country]): List of country objects.
+            directors (list[plexapi.media.Director]): List of director objects.
             duration (int): Duration of the movie in milliseconds.
             editionTitle (str): The edition title of the movie (e.g. Director's Cut, Extended Edition, etc.).
             enableCreditsMarkerGeneration (int): Setting that indicates if credits markers detection is enabled.
                 (-1 = Library default, 0 = Disabled)
-            genres (List<:class:`~plexapi.media.Genre`>): List of genre objects.
-            guids (List<:class:`~plexapi.media.Guid`>): List of guid objects.
-            labels (List<:class:`~plexapi.media.Label`>): List of label objects.
+            genres (list[plexapi.media.Genre]): List of genre objects.
+            guids (list[plexapi.media.Guid]): List of guid objects.
+            labels (list[plexapi.media.Label]): List of label objects.
             languageOverride (str): Setting that indicates if a language is used to override metadata
                 (eg. en-CA, None = Library default).
-            markers (List<:class:`~plexapi.media.Marker`>): List of marker objects.
-            media (List<:class:`~plexapi.media.Media`>): List of media objects.
+            markers (list[plexapi.media.Marker]): List of marker objects.
+            media (list[plexapi.media.Media]): List of media objects.
             originallyAvailableAt (datetime): Datetime the movie was released.
             originalTitle (str): Original title, often the foreign title (転々; 엽기적인 그녀).
             primaryExtraKey (str) Primary extra key (/library/metadata/66351).
-            producers (List<:class:`~plexapi.media.Producer`>): List of producers objects.
+            producers (list[plexapi.media.Producer]): List of producers objects.
             rating (float): Movie critic rating (7.9; 9.8; 8.1).
             ratingImage (str): Key to critic rating image (rottentomatoes://image.rating.rotten).
-            ratings (List<:class:`~plexapi.media.Rating`>): List of rating objects.
-            roles (List<:class:`~plexapi.media.Role`>): List of role objects.
+            ratings (list[plexapi.media.Rating]): List of rating objects.
+            roles (list[plexapi.media.Role]): List of role objects.
             slug (str): The clean watch.plex.tv URL identifier for the movie.
-            similar (List<:class:`~plexapi.media.Similar`>): List of Similar objects.
+            similar (list[plexapi.media.Similar]): List of Similar objects.
             sourceURI (str): Remote server URI (server://<machineIdentifier>/com.plexapp.plugins.library)
                 (remote playlist item only).
             studio (str): Studio that created movie (Di Bonaventura Pictures; 21 Laps Entertainment).
             tagline (str): Movie tag line (Back 2 Work; Who says men can't change?).
             theme (str): URL to theme resource (/library/metadata/<ratingkey>/theme/<themeid>).
-            ultraBlurColors (:class:`~plexapi.media.UltraBlurColors`): Ultra blur color object.
+            ultraBlurColors (plexapi.media.UltraBlurColors): Ultra blur color object.
             useOriginalTitle (int): Setting that indicates if the original title is used for the movie
                 (-1 = Library default, 0 = No, 1 = Yes).
             viewOffset (int): View offset in milliseconds.
-            writers (List<:class:`~plexapi.media.Writer`>): List of writers objects.
+            writers (list[plexapi.media.Writer]): List of writers objects.
             year (int): Year movie was released.
     """
     TAG = 'Video'
@@ -484,7 +484,7 @@ class Movie(
             interface to get the locations of the movie.
 
             Returns:
-                List<str> of file paths where the movie is found on disk.
+                list[str] of file paths where the movie is found on disk.
         """
         return [part.file for part in self.iterParts() if part]
 
@@ -551,8 +551,8 @@ class Show(
                 after being watched for the show (0 = Never, 1 = After a day, 7 = After a week,
                 100 = On next refresh).
             childCount (int): Number of seasons (including Specials) in the show.
-            collections (List<:class:`~plexapi.media.Collection`>): List of collection objects.
-            commonSenseMedia (:class:`~plexapi.media.CommonSenseMedia`): Common Sense Media object.
+            collections (list[plexapi.media.Collection]): List of collection objects.
+            commonSenseMedia (plexapi.media.CommonSenseMedia): Common Sense Media object.
             contentRating (str) Content rating (PG-13; NR; TV-G).
             duration (int): Typical duration of the show episodes in milliseconds.
             editionTitle (str): The edition title of the show (e.g. Director's Cut, Extended Edition, etc.).
@@ -562,26 +562,26 @@ class Show(
                 (-1 = Library default, 0 = Oldest first, 1 = Newest first).
             flattenSeasons (int): Setting that indicates if seasons are set to hidden for the show
                 (-1 = Library default, 0 = Hide, 1 = Show).
-            genres (List<:class:`~plexapi.media.Genre`>): List of genre objects.
-            guids (List<:class:`~plexapi.media.Guid`>): List of guid objects.
+            genres (list[plexapi.media.Genre]): List of genre objects.
+            guids (list[plexapi.media.Guid]): List of guid objects.
             index (int): Plex index number for the show.
             key (str): API URL (/library/metadata/<ratingkey>).
-            labels (List<:class:`~plexapi.media.Label`>): List of label objects.
+            labels (list[plexapi.media.Label]): List of label objects.
             languageOverride (str): Setting that indicates if a language is used to override metadata
                 (eg. en-CA, None = Library default).
             leafCount (int): Number of items in the show view.
-            locations (List<str>): List of folder paths where the show is found on disk.
+            locations (list[str]): List of folder paths where the show is found on disk.
             network (str): The network that distributed the show.
             originallyAvailableAt (datetime): Datetime the show was released.
             originalTitle (str): The original title of the show.
             rating (float): Show rating (7.9; 9.8; 8.1).
-            ratings (List<:class:`~plexapi.media.Rating`>): List of rating objects.
-            roles (List<:class:`~plexapi.media.Role`>): List of role objects.
+            ratings (list[plexapi.media.Rating]): List of rating objects.
+            roles (list[plexapi.media.Role]): List of role objects.
             seasonCount (int): Number of seasons (excluding Specials) in the show.
             showOrdering (str): Setting that indicates the episode ordering for the show
                 (None = Library default, tmdbAiring = The Movie Database (Aired),
                 aired = TheTVDB (Aired), dvd = TheTVDB (DVD), absolute = TheTVDB (Absolute)).
-            similar (List<:class:`~plexapi.media.Similar`>): List of Similar objects.
+            similar (list[plexapi.media.Similar]): List of Similar objects.
             slug (str): The clean watch.plex.tv URL identifier for the show.
             studio (str): Studio that created show (Di Bonaventura Pictures; 21 Laps Entertainment).
             subtitleLanguage (str): Setting that indicates the preferred subtitle language.
@@ -589,7 +589,7 @@ class Show(
                 (-1 = Account default, 0 = Manually selected, 1 = Shown with foreign audio, 2 = Always enabled).
             tagline (str): Show tag line.
             theme (str): URL to theme resource (/library/metadata/<ratingkey>/theme/<themeid>).
-            ultraBlurColors (:class:`~plexapi.media.UltraBlurColors`): Ultra blur color object.
+            ultraBlurColors (plexapi.media.UltraBlurColors): Ultra blur color object.
             useOriginalTitle (int): Setting that indicates if the original title is used for the show
                 (-1 = Library default, 0 = No, 1 = Yes).
             viewedLeafCount (int): Number of items marked as played in the show view.
@@ -701,11 +701,11 @@ class Show(
         """ Returns the season with the specified title or number.
 
             Parameters:
-                title (str): Title of the season to return.
-                season (int): Season number (default: None; required if title not specified).
+                title (str | None): Title of the season to return.
+                season (int | None): Season number (default: None; required if title not specified).
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: If title or season parameter is missing.
+                plexapi.exceptions.BadRequest: If title or season parameter is missing.
         """
         key = self._buildQueryKey(f'{self.key}/children', excludeAllLeaves=1)
         if title is not None and not isinstance(title, int):
@@ -727,12 +727,12 @@ class Show(
         """ Find a episode using a title or season and episode.
 
             Parameters:
-                title (str): Title of the episode to return
-                season (int): Season number (default: None; required if title not specified).
-                episode (int): Episode number (default: None; required if title not specified).
+                title (str | None): Title of the episode to return
+                season (int | None): Season number (default: None; required if title not specified).
+                episode (int | None): Episode number (default: None; required if title not specified).
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: If title or season and episode parameters are missing.
+                plexapi.exceptions.BadRequest: If title or season and episode parameters are missing.
         """
         key = self._buildQueryKey(f'{self.key}/allLeaves')
         if title is not None:
@@ -762,7 +762,7 @@ class Show(
         """ Download all episodes from the show. See :func:`~plexapi.base.Playable.download` for details.
 
             Parameters:
-                savepath (str): Defaults to current working dir.
+                savepath (str | None): Defaults to current working dir.
                 keep_original_name (bool): True to keep the original filename otherwise
                     a friendlier filename is generated.
                 subfolders (bool): True to separate episodes in to season folders.
@@ -792,12 +792,12 @@ class Season(
             TYPE (str): 'season'
             audienceRating (float): Audience rating.
             audioLanguage (str): Setting that indicates the preferred audio language.
-            collections (List<:class:`~plexapi.media.Collection`>): List of collection objects.
+            collections (list[plexapi.media.Collection]): List of collection objects.
             editionTitle (str): The edition title of the show (e.g. Director's Cut, Extended Edition, etc.).
-            guids (List<:class:`~plexapi.media.Guid`>): List of guid objects.
+            guids (list[plexapi.media.Guid]): List of guid objects.
             index (int): Season number.
             key (str): API URL (/library/metadata/<ratingkey>).
-            labels (List<:class:`~plexapi.media.Label`>): List of label objects.
+            labels (list[plexapi.media.Label]): List of label objects.
             leafCount (int): Number of items in the season view.
             parentGuid (str): Plex GUID for the show (plex://show/5d9c086fe9d5a1001f4d9fe6).
             parentIndex (int): Plex index number for the show.
@@ -809,11 +809,11 @@ class Season(
             parentThumb (str): URL to show thumbnail image (/library/metadata/<parentRatingKey>/thumb/<thumbid>).
             parentTitle (str): Name of the show for the season.
             rating (float): Season rating (7.9; 9.8; 8.1).
-            ratings (List<:class:`~plexapi.media.Rating`>): List of rating objects.
+            ratings (list[plexapi.media.Rating]): List of rating objects.
             subtitleLanguage (str): Setting that indicates the preferred subtitle language.
             subtitleMode (int): Setting that indicates the auto-select subtitle mode.
                 (-1 = Series default, 0 = Manually selected, 1 = Shown with foreign audio, 2 = Always enabled).
-            ultraBlurColors (:class:`~plexapi.media.UltraBlurColors`): Ultra blur color object.
+            ultraBlurColors (plexapi.media.UltraBlurColors): Ultra blur color object.
             viewedLeafCount (int): Number of items marked as played in the season view.
             year (int): Year the season was released.
     """
@@ -899,11 +899,11 @@ class Season(
         """ Returns the episode with the given title or number.
 
             Parameters:
-                title (str): Title of the episode to return.
-                episode (int): Episode number (default: None; required if title not specified).
+                title (str | None): Title of the episode to return.
+                episode (int | None): Episode number (default: None; required if title not specified).
 
             Raises:
-                :exc:`~plexapi.exceptions.BadRequest`: If title or episode parameter is missing.
+                plexapi.exceptions.BadRequest: If title or episode parameter is missing.
         """
         key = self._buildQueryKey(f'{self.key}/children')
         if title is not None and not isinstance(title, int):
@@ -942,7 +942,7 @@ class Season(
         """ Download all episodes from the season. See :func:`~plexapi.base.Playable.download` for details.
 
             Parameters:
-                savepath (str): Defaults to current working dir.
+                savepath (str | None): Defaults to current working dir.
                 keep_original_name (bool): True to keep the original filename otherwise
                     a friendlier filename is generated.
                 **kwargs: Additional options passed into :func:`~plexapi.base.PlexObject.getStreamURL`.
@@ -974,11 +974,11 @@ class Episode(
             TYPE (str): 'episode'
             audienceRating (float): Audience rating (TMDB or TVDB).
             audienceRatingImage (str): Key to audience rating image (tmdb://image.rating).
-            chapters (List<:class:`~plexapi.media.Chapter`>): List of chapter objects.
+            chapters (list[plexapi.media.Chapter]): List of chapter objects.
             chapterSource (str): Chapter source (agent; media; mixed).
-            collections (List<:class:`~plexapi.media.Collection`>): List of collection objects.
+            collections (list[plexapi.media.Collection]): List of collection objects.
             contentRating (str) Content rating (PG-13; NR; TV-G).
-            directors (List<:class:`~plexapi.media.Director`>): List of director objects.
+            directors (list[plexapi.media.Director]): List of director objects.
             duration (int): Duration of the episode in milliseconds.
             editionTitle (str): The edition title of the show (e.g. Director's Cut, Extended Edition, etc.).
             grandparentArt (str): URL to show artwork (/library/metadata/<grandparentRatingKey>/art/<artid>).
@@ -989,11 +989,11 @@ class Episode(
             grandparentTheme (str): URL to show theme resource (/library/metadata/<grandparentRatingkey>/theme/<themeid>).
             grandparentThumb (str): URL to show thumbnail image (/library/metadata/<grandparentRatingKey>/thumb/<thumbid>).
             grandparentTitle (str): Name of the show for the episode.
-            guids (List<:class:`~plexapi.media.Guid`>): List of guid objects.
+            guids (list[plexapi.media.Guid]): List of guid objects.
             index (int): Episode number.
-            labels (List<:class:`~plexapi.media.Label`>): List of label objects.
-            markers (List<:class:`~plexapi.media.Marker`>): List of marker objects.
-            media (List<:class:`~plexapi.media.Media`>): List of media objects.
+            labels (list[plexapi.media.Label]): List of label objects.
+            markers (list[plexapi.media.Marker]): List of marker objects.
+            media (list[plexapi.media.Media]): List of media objects.
             originallyAvailableAt (datetime): Datetime the episode was released.
             parentGuid (str): Plex GUID for the season (plex://season/5d9c09e42df347001e3c2a72).
             parentIndex (int): Season number of episode.
@@ -1002,16 +1002,16 @@ class Episode(
             parentThumb (str): URL to season thumbnail image (/library/metadata/<parentRatingKey>/thumb/<thumbid>).
             parentTitle (str): Name of the season for the episode.
             parentYear (int): Year the season was released.
-            producers (List<:class:`~plexapi.media.Producer`>): List of producers objects.
+            producers (list[plexapi.media.Producer]): List of producers objects.
             rating (float): Episode rating (7.9; 9.8; 8.1).
-            ratings (List<:class:`~plexapi.media.Rating`>): List of rating objects.
-            roles (List<:class:`~plexapi.media.Role`>): List of role objects.
+            ratings (list[plexapi.media.Rating]): List of rating objects.
+            roles (list[plexapi.media.Role]): List of role objects.
             skipParent (bool): True if the show's seasons are set to hidden.
             sourceURI (str): Remote server URI (server://<machineIdentifier>/com.plexapp.plugins.library)
                 (remote playlist item only).
-            ultraBlurColors (:class:`~plexapi.media.UltraBlurColors`): Ultra blur color object.
+            ultraBlurColors (plexapi.media.UltraBlurColors): Ultra blur color object.
             viewOffset (int): View offset in milliseconds.
-            writers (List<:class:`~plexapi.media.Writer`>): List of writers objects.
+            writers (list[plexapi.media.Writer]): List of writers objects.
             year (int): Year the episode was released.
     """
     TAG = 'Video'
@@ -1170,7 +1170,7 @@ class Episode(
             interface to get the locations of the episode.
 
             Returns:
-                List<str> of file paths where the episode is found on disk.
+                list[str] of file paths where the episode is found on disk.
         """
         return [part.file for part in self.iterParts() if part]
 
@@ -1263,7 +1263,7 @@ class Clip(
             duration (int): Duration of the clip in milliseconds.
             extraType (int): Unknown.
             index (int): Plex index number for the clip.
-            media (List<:class:`~plexapi.media.Media`>): List of media objects.
+            media (list[plexapi.media.Media]): List of media objects.
             originallyAvailableAt (datetime): Datetime the clip was released.
             skipDetails (int): Unknown.
             subtype (str): Type of clip (trailer, behindTheScenes, sceneOrSample, etc.).
@@ -1301,7 +1301,7 @@ class Clip(
             interface to get the locations of the clip.
 
             Returns:
-                List<str> of file paths where the clip is found on disk.
+                list[str] of file paths where the clip is found on disk.
         """
         return [part.file for part in self.iterParts() if part]
 

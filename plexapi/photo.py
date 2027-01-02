@@ -20,9 +20,9 @@ class Photoalbum(
             addedAt (datetime): Datetime the photo album was added to the library.
             art (str): URL to artwork image (/library/metadata/<ratingKey>/art/<artid>).
             composite (str): URL to composite image (/library/metadata/<ratingKey>/composite/<compositeid>)
-            fields (List<:class:`~plexapi.media.Field`>): List of field objects.
+            fields (list[plexapi.media.Field]): List of field objects.
             guid (str): Plex GUID for the photo album (local://229674).
-            images (List<:class:`~plexapi.media.Image`>): List of image objects.
+            images (list[plexapi.media.Image]): List of image objects.
             index (sting): Plex index number for the photo album.
             key (str): API URL (/library/metadata/<ratingkey>).
             lastRatedAt (datetime): Datetime the photo album was last rated.
@@ -123,7 +123,7 @@ class Photoalbum(
         """ Download all photos and clips from the photo album. See :func:`~plexapi.base.Playable.download` for details.
 
             Parameters:
-                savepath (str): Defaults to current working dir.
+                savepath (str | None): Defaults to current working dir.
                 keep_original_name (bool): True to keep the original filename otherwise
                     a friendlier filename is generated.
                 subfolders (bool): True to separate photos/clips in to photo album folders.
@@ -159,9 +159,9 @@ class Photo(
             addedAt (datetime): Datetime the photo was added to the library.
             createdAtAccuracy (str): Unknown (local).
             createdAtTZOffset (int): Unknown (-25200).
-            fields (List<:class:`~plexapi.media.Field`>): List of field objects.
+            fields (list[plexapi.media.Field]): List of field objects.
             guid (str): Plex GUID for the photo (com.plexapp.agents.none://231714?lang=xn).
-            images (List<:class:`~plexapi.media.Image`>): List of image objects.
+            images (list[plexapi.media.Image]): List of image objects.
             index (sting): Plex index number for the photo.
             key (str): API URL (/library/metadata/<ratingkey>).
             lastRatedAt (datetime): Datetime the photo was last rated.
@@ -169,7 +169,7 @@ class Photo(
             librarySectionKey (str): :class:`~plexapi.library.LibrarySection` key.
             librarySectionTitle (str): :class:`~plexapi.library.LibrarySection` title.
             listType (str): Hardcoded as 'photo' (useful for search filters).
-            media (List<:class:`~plexapi.media.Media`>): List of media objects.
+            media (list[plexapi.media.Media]): List of media objects.
             originallyAvailableAt (datetime): Datetime the photo was added to Plex.
             parentGuid (str): Plex GUID for the photo album (local://229674).
             parentIndex (int): Plex index number for the photo album.
@@ -181,7 +181,7 @@ class Photo(
             sourceURI (str): Remote server URI (server://<machineIdentifier>/com.plexapp.plugins.library)
                 (remote playlist item only).
             summary (str): Summary of the photo.
-            tags (List<:class:`~plexapi.media.Tag`>): List of tag objects.
+            tags (list[plexapi.media.Tag]): List of tag objects.
             thumb (str): URL to thumbnail image (/library/metadata/<ratingKey>/thumb/<thumbid>).
             title (str): Name of the photo.
             titleSort (str): Title to use when sorting (defaults to title).
@@ -268,7 +268,7 @@ class Photo(
             interface to get the locations of the photo.
 
             Returns:
-                List<str> of file paths where the photo is found on disk.
+                list[str] of file paths where the photo is found on disk.
         """
         return [part.file for item in self.media for part in item.parts if part]
 
@@ -279,15 +279,15 @@ class Photo(
             Parameters:
                 resolution (str): maximum allowed resolution for synchronized photos, see PHOTO_QUALITY_* values in the
                                   module :mod:`~plexapi.sync`.
-                client (:class:`~plexapi.myplex.MyPlexDevice`): sync destination, see
+                client (plexapi.myplex.MyPlexDevice | None): sync destination, see
                                                                :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                clientId (str): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
-                limit (int): maximum count of items to sync, unlimited if `None`.
-                title (str): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
+                clientId (str | None): sync destination, see :func:`~plexapi.myplex.MyPlexAccount.sync`.
+                limit (int | None): maximum count of items to sync, unlimited if `None`.
+                title (str | None): descriptive title for the new :class:`~plexapi.sync.SyncItem`, if empty the value would be
                              generated from metadata of current photo.
 
             Returns:
-                :class:`~plexapi.sync.SyncItem`: an instance of created syncItem.
+                plexapi.sync.SyncItem: an instance of created syncItem.
         """
 
         from plexapi.sync import SyncItem, Policy, MediaSettings

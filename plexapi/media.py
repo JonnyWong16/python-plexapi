@@ -26,7 +26,7 @@ class Media(PlexObject):
             has64bitOffsets (bool): True if video has 64 bit offsets.
             hasVoiceActivity (bool): True if video has voice activity analyzed.
             optimizedForStreaming (bool): True if video is optimized for streaming.
-            parts (List<:class:`~plexapi.media.MediaPart`>): List of media part objects.
+            parts (list[plexapi.media.MediaPart]): List of media part objects.
             proxyType (int): Equals 42 for optimized versions.
             target (str): The media version target name.
             title (str): The title of the media.
@@ -104,14 +104,14 @@ class Media(PlexObject):
         """ Download all parts from this media version. See :func:`~plexapi.base.Playable.download` for details.
 
             Parameters:
-                savepath (str): Defaults to current working dir.
+                savepath (str | None): Defaults to current working dir.
                 keep_original_name (bool): True to keep the original filename otherwise
                     a friendlier filename is generated.
                 **kwargs (dict): Additional options passed into :func:`~plexapi.audio.Track.getStreamURL`
                     to download a transcoded stream.
 
             Returns:
-                list: Filepaths that have been saved to disk.
+                list[str]: Filepaths that have been saved to disk.
         """
         # Hold the parent, this media, and its parts so they stay valid if the item reloads below
         parent = self._parent()
@@ -146,14 +146,14 @@ class MediaPart(PlexObject):
             has64bitOffsets (bool): True if the file has 64 bit offsets.
             hasThumbnail (bool): True if the file (track) has an embedded thumbnail.
             id (int): The unique ID for this media part on the server.
-            indexes (str, None): sd if the file has generated preview (BIF) thumbnails.
+            indexes (str | None): sd if the file has generated preview (BIF) thumbnails.
             key (str): API URL (ex: /library/parts/46618/1389985872/file.mkv).
             optimizedForStreaming (bool): True if the file is optimized for streaming.
             packetLength (int): The packet length of the file.
             requiredBandwidths (str): The required bandwidths to stream the file.
             selected (bool): True if this media part is selected.
             size (int): The size of the file in bytes (ex: 733884416).
-            streams (List<:class:`~plexapi.media.MediaPartStream`>): List of stream objects.
+            streams (list[plexapi.media.MediaPartStream]): List of stream objects.
             syncItemId (int): The unique ID for this media part if it is synced.
             syncState (str): The sync state for this media part.
             videoProfile (str): The video profile of the file.
@@ -215,7 +215,7 @@ class MediaPart(PlexObject):
         """ Set the selected :class:`~plexapi.media.AudioStream` for this MediaPart.
 
             Parameters:
-                stream (:class:`~plexapi.media.AudioStream`): Audio stream to set as selected
+                stream (plexapi.media.AudioStream): Audio stream to set as selected
         """
         key = f'/library/parts/{self.id}'
         params = {'allParts': 1}
@@ -232,7 +232,7 @@ class MediaPart(PlexObject):
         """ Set the selected :class:`~plexapi.media.SubtitleStream` for this MediaPart.
 
             Parameters:
-                stream (:class:`~plexapi.media.SubtitleStream`): Subtitle stream to set as selected.
+                stream (plexapi.media.SubtitleStream): Subtitle stream to set as selected.
         """
         key = f'/library/parts/{self.id}'
         params = {'allParts': 1}
@@ -257,7 +257,7 @@ class MediaPart(PlexObject):
         """ Download this single media part (file). See :func:`~plexapi.base.Playable.download` for details.
 
             Parameters:
-                savepath (str): Defaults to current working dir.
+                savepath (str | None): Defaults to current working dir.
                 keep_original_name (bool): True to keep the original filename otherwise
                     a friendlier filename is generated.
                 **kwargs (dict): Additional options passed into :func:`~plexapi.audio.Track.getStreamURL`
@@ -1403,15 +1403,15 @@ class CommonSenseMedia(PlexObject):
 
         Attributes:
             TAG (str): 'CommonSenseMedia'
-            ageRatings (List<:class:`~plexapi.media.AgeRating`>): List of AgeRating objects.
+            ageRatings (list[plexapi.media.AgeRating]): List of AgeRating objects.
             anyGood (str): A brief description of the media's quality.
             id (int): The ID of the CommonSenseMedia tag.
             key (str): The unique key for the CommonSenseMedia tag.
             oneLiner (str): A brief description of the CommonSenseMedia tag.
-            parentalAdvisoryTopics (List<:class:`~plexapi.media.ParentalAdvisoryTopic`>):
+            parentalAdvisoryTopics (list[plexapi.media.ParentalAdvisoryTopic]):
                 List of ParentalAdvisoryTopic objects.
             parentsNeedToKnow (str): A brief description of what parents need to know about the media.
-            talkingPoints (List<:class:`~plexapi.media.TalkingPoint`>): List of TalkingPoint objects.
+            talkingPoints (list[plexapi.media.TalkingPoint]): List of TalkingPoint objects.
 
         Example:
 

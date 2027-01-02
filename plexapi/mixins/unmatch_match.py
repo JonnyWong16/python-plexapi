@@ -16,10 +16,10 @@ class UnmatchMatchMixin:
         """ Return list of (:class:`~plexapi.media.SearchResult`) metadata matches.
 
              Parameters:
-                agent (str): Agent name to be used (imdb, thetvdb, themoviedb, etc.)
-                title (str): Title of item to search for
-                year (str): Year of item to search in
-                language (str) : Language of item to search in
+                agent (str | None): Agent name to be used (imdb, thetvdb, themoviedb, etc.)
+                title (str | None): Title of item to search for
+                year (str | None): Year of item to search in
+                language (str | None) : Language of item to search in
 
             Examples:
                 1. video.matches()
@@ -74,9 +74,9 @@ class UnmatchMatchMixin:
             Parameters:
                 auto (bool): True uses first match from matches
                     False allows user to provide the match
-                searchResult (:class:`~plexapi.media.SearchResult`): Search result from
+                searchResult (plexapi.media.SearchResult | None): Search result from
                     ~plexapi.base.matches()
-                agent (str): Agent name to be used (imdb, thetvdb, themoviedb, etc.)
+                agent (str | None): Agent name to be used (imdb, thetvdb, themoviedb, etc.)
         """
         key = f'{self.key}/match'
         if auto:
