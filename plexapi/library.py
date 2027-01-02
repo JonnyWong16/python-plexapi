@@ -3385,13 +3385,13 @@ class Common(PlexObject):
     @property
     def commonType(self):
         """ Returns the media type of the common items. """
-        parsed_query = parse_qs(urlparse(self._initpath).query)
+        parsed_query = parse_qs(urlparse(self._initpath or '').query)
         return utils.reverseSearchType(parsed_query['type'][0])
 
     @property
     def ratingKeys(self):
         """ Returns a list of rating keys for the common items. """
-        parsed_query = parse_qs(urlparse(self._initpath).query)
+        parsed_query = parse_qs(urlparse(self._initpath or '').query)
         return [int(value.strip()) for value in parsed_query['id'][0].split(',')]
 
     def items(self):

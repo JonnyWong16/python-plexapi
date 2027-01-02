@@ -1170,7 +1170,7 @@ class Chapter(PlexObject):
     TAG = 'Chapter'
 
     def __repr__(self):
-        name = self._clean(self.firstAttr('tag'))
+        name = self._clean(self.firstAttr('tag')) or ''
         start = utils.millisecondToHumanstr(self._clean(self.firstAttr('start')))
         end = utils.millisecondToHumanstr(self._clean(self.firstAttr('end')))
         offsets = f'{start}-{end}'
@@ -1204,7 +1204,7 @@ class Marker(PlexObject):
     TAG = 'Marker'
 
     def __repr__(self):
-        name = self._clean(self.firstAttr('type'))
+        name = self._clean(self.firstAttr('type')) or ''
         start = utils.millisecondToHumanstr(self._clean(self.firstAttr('start')))
         end = utils.millisecondToHumanstr(self._clean(self.firstAttr('end')))
         offsets = f'{start}-{end}'
@@ -1316,7 +1316,7 @@ class Agent(PlexObject):
             data = self._server.query(key)
             return self.findItems(data, cls=settings.Setting)
         elif 'mediaType' in self._initpath:
-            mediaType = parse_qs(urlparse(self._initpath).query)['mediaType'][0]
+            mediaType = parse_qs(urlparse(self._initpath or '').query)['mediaType'][0]
             key = f'/library/sections/prefs?agent={self.identifier}&type={mediaType}'
             data = self._server.query(key)
             return self.findItems(data, cls=settings.Setting)

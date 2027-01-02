@@ -2,6 +2,7 @@ import logging
 import os
 from logging.handlers import RotatingFileHandler
 from platform import uname
+from typing import Any
 from uuid import getnode
 
 import plexapi.const as const
@@ -55,7 +56,7 @@ if CONFIG.get('log.show_secrets', '').lower() != 'true':
     log.addFilter(logfilter)
 
 
-def __getattr__(name):
+def __getattr__(name: str) -> Any:
     """ Dynamic module attribute access for aliased values. """
     if name == 'DATETIME_TIMEZONE':
         return utils.DATETIME_TIMEZONE

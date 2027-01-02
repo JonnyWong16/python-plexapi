@@ -50,12 +50,12 @@ class cached_data_property(cached_property, Generic[_T]):
     def __init__(self, func: Callable[[Any], _T]) -> None:
         super().__init__(func)
 
-    def __set_name__(self, owner, name):
+    def __set_name__(self, owner: type, name: str) -> None:
         """Register the annotated property in the parent class's _cached_data_properties set."""
         super().__set_name__(owner, name)
-        if not hasattr(owner, '_cached_data_properties'):
-            owner._cached_data_properties = set()
-        owner._cached_data_properties.add(name)
+        cached_props: set[str] = getattr(owner, '_cached_data_properties', set())
+        cached_props.add(name)
+        owner._cached_data_properties = cached_props
 
     @overload
     def __get__(self, instance: None, owner: type | None = None) -> "cached_data_property[_T]":
@@ -71,8 +71,10 @@ class cached_data_property(cached_property, Generic[_T]):
 
 class PlexObjectMeta(type):
     """Metaclass for PlexObject to handle cached_data_properties."""
-    def __new__(mcs, name, bases, attrs):
-        cached_data_props = set()
+    _cached_data_properties: set[str]
+
+    def __new__(mcs, name: str, bases: tuple[type, ...], attrs: dict[str, Any]) -> 'PlexObjectMeta':
+        cached_data_props: set[str] = set()
 
         # Merge all _cached_data_properties from parent classes
         for base in bases:

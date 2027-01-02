@@ -1,9 +1,13 @@
 import json
 import socket
-from typing import Callable
 import threading
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
 from plexapi import log
+
+if TYPE_CHECKING:
+    from plexapi.server import PlexServer
 
 
 class AlertListener(threading.Thread):
@@ -38,7 +42,13 @@ class AlertListener(threading.Thread):
     """
     key = '/:/websockets/notifications'
 
-    def __init__(self, server, callback: Callable = None, callbackError: Callable = None, ws_socket: socket = None):
+    def __init__(
+        self,
+        server: 'PlexServer',
+        callback: Callable[[dict], None] | None = None,
+        callbackError: Callable[[Exception], None] | None = None,
+        ws_socket: socket.socket | None = None,
+    ) -> None:
         super(AlertListener, self).__init__()
         self.daemon = True
         self._server = server
@@ -47,7 +57,7 @@ class AlertListener(threading.Thread):
         self._socket = ws_socket
         self._ws = None
 
-    def run(self):
+    def run(self) -> None:
         try:
             import websocket
         except ImportError:
@@ -61,7 +71,7 @@ class AlertListener(threading.Thread):
 
         self._ws.run_forever()
 
-    def stop(self):
+    def stop(self) -> None:
         """ Stop the AlertListener thread. Once the notifier is stopped, it cannot be directly
             started again. You must call :func:`~plexapi.server.PlexServer.startAlertListener`
             from a PlexServer instance.
@@ -69,7 +79,7 @@ class AlertListener(threading.Thread):
         log.info('Stopping AlertListener.')
         self._ws.close()
 
-    def _onMessage(self, *args):
+    def _onMessage(self, *args: Any) -> None:
         """ Called when websocket message is received.
 
             We are assuming the last argument in the tuple is the message.
@@ -83,7 +93,7 @@ class AlertListener(threading.Thread):
         except Exception as err:  # pragma: no cover
             log.error('AlertListener Msg Error: %s', err)
 
-    def _onError(self, *args):  # pragma: no cover
+    def _onError(self, *args: Any) -> None:  # pragma: no cover
         """ Called when websocket error is received.
 
             We are assuming the last argument in the tuple is the message.
