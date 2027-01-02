@@ -1,5 +1,7 @@
 import re
-from typing import TYPE_CHECKING, Any, Callable, Generic, Iterable, List, Optional, TypeVar, Union, overload
+from collections.abc import Callable, Iterable
+from datetime import datetime
+from typing import TYPE_CHECKING, Any, Generic, TypeVar, cast, overload
 import weakref
 from functools import cached_property
 from urllib.parse import parse_qsl, urlencode, urlparse
@@ -10,6 +12,19 @@ from plexapi import CONFIG, X_PLEX_CONTAINER_SIZE, log, utils
 from plexapi.exceptions import BadRequest, NotFound, UnknownType, Unsupported
 
 if TYPE_CHECKING:
+    from plexapi.client import PlexClient
+    from plexapi.library import LibrarySection
+    from plexapi.media import (
+        AudioStream,
+        LyricStream,
+        Media,
+        MediaPart,
+        SubtitleStream,
+        TranscodeSession,
+        VideoStream,
+    )
+    from plexapi.myplex import MyPlexAccount, MyPlexUser
+    from plexapi.playqueue import PlayQueue
     from plexapi.server import PlexServer
 
 _T = TypeVar('_T')
@@ -104,7 +119,13 @@ class PlexObject(metaclass=PlexObjectMeta):
     TYPE = None     # xml element type
     key = None      # plex relative url
 
-    def __init__(self, server, data, initpath=None, parent=None):
+    def __init__(
+        self,
+        server: "PlexServer",
+        data: Element | None,
+        initpath: str | None = None,
+        parent: "PlexObject | None" = None,
+    ) -> None:
         self._server = server
         self._data = data
         self._initpath = initpath or self.key
@@ -122,27 +143,33 @@ class PlexObject(metaclass=PlexObjectMeta):
             self._loadData(data)
         self._details_key = self._buildDetailsKey()
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         uid = self._clean(self.firstAttr('_baseurl', 'ratingKey', 'id', 'key', 'playQueueID', 'uri', 'type'))
         name = self._clean(self.firstAttr('title', 'name', 'username', 'product', 'tag', 'value'))
         return f"<{':'.join([p for p in [self.__class__.__name__, uid, name] if p])}>"
 
-    def __setattr__(self, attr, value):
+    def __setattr__(self, attr: str, value: Any) -> None:
         overwriteNone = self.__dict__.get('_overwriteNone')
         # Don't overwrite an attr with None unless it's a private variable or overwrite None is True
         if value is not None or attr.startswith('_') or attr not in self.__dict__ or overwriteNone:
             self.__dict__[attr] = value
 
-    def _clean(self, value):
+    def _clean(self, value: Any) -> str | None:
         """ Clean attr value for display in __repr__. """
-        if value:
-            value = str(value).replace('/library/metadata/', '')
-            value = value.replace('/children', '')
-            value = value.replace('/accounts/', '')
-            value = value.replace('/devices/', '')
-            return value.replace(' ', '-')[:20]
+        if not value:
+            return None
+        value = str(value).replace('/library/metadata/', '')
+        value = value.replace('/children', '')
+        value = value.replace('/accounts/', '')
+        value = value.replace('/devices/', '')
+        return value.replace(' ', '-')[:20]
 
-    def _buildItem(self, elem, cls=None, initpath=None):
+    def _buildItem(
+        self,
+        elem: Element,
+        cls: "type[PlexObject] | None" = None,
+        initpath: str | None = None,
+    ) -> "PlexObject":
         """ Factory function to build objects based on registered PLEXOBJECTS. """
         # cls is specified, build the object and return
         initpath = initpath or self._initpath
@@ -161,7 +188,12 @@ class PlexObject(metaclass=PlexObjectMeta):
             return ecls(self._server, elem, initpath, parent=self)
         raise UnknownType(f"Unknown library type <{elem.tag} type='{etype}'../>")
 
-    def _buildItemOrNone(self, elem, cls=None, initpath=None):
+    def _buildItemOrNone(
+        self,
+        elem: Element,
+        cls: "type[PlexObject] | None" = None,
+        initpath: str | None = None,
+    ) -> "PlexObject | None":
         """ Calls :func:`~plexapi.base.PlexObject._buildItem` but returns
             None if elem is an unknown type.
         """
@@ -170,7 +202,7 @@ class PlexObject(metaclass=PlexObjectMeta):
         except UnknownType:
             return None
 
-    def _buildDetailsKey(self, **kwargs):
+    def _buildDetailsKey(self, **kwargs: Any) -> str | None:
         """ Builds the details key with the XML include parameters.
             All parameters are included by default with the option to override each parameter
             or disable each parameter individually by setting it to False or 0.
@@ -194,7 +226,7 @@ class PlexObject(metaclass=PlexObjectMeta):
             details_key += '?' + urlencode(sorted(params.items()))
         return details_key
 
-    def _buildQueryKey(self, key, **kwargs):
+    def _buildQueryKey(self, key: str | None, **kwargs: Any) -> str | None:
         """ Returns a query key suitable for fetching partial objects.
 
             Parameters:
@@ -214,7 +246,7 @@ class PlexObject(metaclass=PlexObjectMeta):
 
         return f"{key}{delim}{params}"
 
-    def _isChildOf(self, **kwargs):
+    def _isChildOf(self, **kwargs: Any) -> bool:
         """ Returns True if this object is a child of the given attributes.
             This will search the parent objects all the way to the top.
 
@@ -229,7 +261,11 @@ class PlexObject(metaclass=PlexObjectMeta):
                 return True
         return False
 
-    def _manuallyLoadXML(self, xml, cls=None):
+    def _manuallyLoadXML(
+        self,
+        xml: str | bytes,
+        cls: "type[PlexObject] | None" = None,
+    ) -> "PlexObject | None":
         """ Manually load an XML string as a :class:`~plexapi.base.PlexObject`.
 
             Parameters:
@@ -244,14 +280,14 @@ class PlexObject(metaclass=PlexObjectMeta):
 
     def fetchItems(
         self,
-        ekey,
-        cls=None,
-        container_start=None,
-        container_size=None,
-        maxresults=None,
-        params=None,
-        **kwargs,
-    ):
+        ekey: str | int | list[int],
+        cls: "type[PlexObject] | None" = None,
+        container_start: int | None = None,
+        container_size: int | None = None,
+        maxresults: int | None = None,
+        params: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> "MediaContainer[Any]":
         """ Load the specified key to find and build all items with the specified tag
             and attrs.
 
@@ -381,7 +417,12 @@ class PlexObject(metaclass=PlexObjectMeta):
 
         return results
 
-    def fetchItem(self, ekey, cls=None, **kwargs):
+    def fetchItem(
+        self,
+        ekey: str | int,
+        cls: "type[PlexObject] | None" = None,
+        **kwargs: Any,
+    ) -> "PlexObject":
         """ Load the specified key to find and build the first item with the
             specified tag and attrs. If no tag or attrs are specified then
             the first item in the result set is returned.
@@ -409,7 +450,14 @@ class PlexObject(metaclass=PlexObjectMeta):
             clsname = cls.__name__ if cls else 'None'
             raise NotFound(f'Unable to find elem: cls={clsname}, attrs={kwargs}') from None
 
-    def findItems(self, data, cls=None, initpath=None, rtag=None, **kwargs):
+    def findItems(
+        self,
+        data: Element,
+        cls: "type[PlexObject] | None" = None,
+        initpath: str | None = None,
+        rtag: str | None = None,
+        **kwargs: Any,
+    ) -> "list | MediaContainer[Any]":
         """ Load the specified data to find and build all items with the specified tag
             and attrs. See :func:`~plexapi.base.PlexObject.fetchItem` for more details
             on how this is used.
@@ -423,7 +471,9 @@ class PlexObject(metaclass=PlexObjectMeta):
         if rtag:
             data = next(utils.iterXMLBFS(data, rtag), Element('Empty'))
         # loop through all data elements to find matches
-        items = MediaContainer[cls](self._server, data, initpath=initpath) if data.tag == 'MediaContainer' else []
+        items: list | MediaContainer[cls] = (
+            MediaContainer[cls](self._server, data, initpath=initpath) if data.tag == 'MediaContainer' else []
+        )
         for elem in data:
             if self._checkAttrs(elem, **kwargs):
                 item = self._buildItemOrNone(elem, cls, initpath)
@@ -431,7 +481,14 @@ class PlexObject(metaclass=PlexObjectMeta):
                     items.append(item)
         return items
 
-    def findItem(self, data, cls=None, initpath=None, rtag=None, **kwargs):
+    def findItem(
+        self,
+        data: Element,
+        cls: "type[PlexObject] | None" = None,
+        initpath: str | None = None,
+        rtag: str | None = None,
+        **kwargs: Any,
+    ) -> "PlexObject | None":
         """ Load the specified data to find and build the first items with the specified tag
             and attrs. See :func:`~plexapi.base.PlexObject.fetchItem` for more details
             on how this is used.
@@ -441,14 +498,20 @@ class PlexObject(metaclass=PlexObjectMeta):
         except IndexError:
             return None
 
-    def firstAttr(self, *attrs):
+    def firstAttr(self, *attrs: str) -> Any:
         """ Return the first attribute in attrs that is not None. """
         for attr in attrs:
             value = getattr(self, attr, None)
             if value is not None:
                 return value
 
-    def listAttrs(self, data, attr, rtag=None, **kwargs):
+    def listAttrs(
+        self,
+        data: Element,
+        attr: str,
+        rtag: str | None = None,
+        **kwargs: Any,
+    ) -> list[str | None]:
         """ Return a list of values from matching attribute. """
         results = []
         # rtag to iter on a specific root tag using breadth-first search
@@ -460,7 +523,7 @@ class PlexObject(metaclass=PlexObjectMeta):
                 results.append(elem.attrib.get(attr))
         return results
 
-    def reload(self, key=None, **kwargs):
+    def reload(self, key: str | None = None, **kwargs: Any) -> "PlexObject":
         """ Reload the data for this object.
 
             Parameters:
@@ -500,7 +563,7 @@ class PlexObject(metaclass=PlexObjectMeta):
         """
         return self._reload(key=key, **kwargs)
 
-    def _reload(self, key=None, _overwriteNone=True, **kwargs):
+    def _reload(self, key: str | None = None, _overwriteNone: bool = True, **kwargs: Any) -> "PlexObject":
         """ Perform the actual reload. """
         details_key = self._buildDetailsKey(**kwargs) if kwargs else self._details_key
         key = key or details_key or self.key
@@ -517,7 +580,7 @@ class PlexObject(metaclass=PlexObjectMeta):
             self.librarySectionID = librarySectionID
         return self
 
-    def _checkAttrs(self, elem, **kwargs):
+    def _checkAttrs(self, elem: Element, **kwargs: Any) -> bool:
         for attr, query in kwargs.items():
             attr, op, operator = self._getAttrOperator(attr)
             values = self._getAttrValue(elem, attr)
@@ -530,7 +593,7 @@ class PlexObject(metaclass=PlexObjectMeta):
                 return False
         return True
 
-    def _getAttrOperator(self, attr):
+    def _getAttrOperator(self, attr: str) -> tuple[str, str, Callable[[Any, Any], bool]]:
         for op, operator in OPERATORS.items():
             if attr.endswith(f'__{op}'):
                 attr = attr.rsplit('__', 1)[0]
@@ -538,7 +601,12 @@ class PlexObject(metaclass=PlexObjectMeta):
         # default to exact match
         return attr, 'exact', OPERATORS['exact']
 
-    def _getAttrValue(self, elem, attrstr, results=None):
+    def _getAttrValue(
+        self,
+        elem: Element,
+        attrstr: str,
+        results: list[str] | None = None,
+    ) -> list[str]:
         # log.debug('Fetching %s in %s', attrstr, elem.tag)
         parts = attrstr.split('__', 1)
         attr = parts[0]
@@ -557,7 +625,7 @@ class PlexObject(metaclass=PlexObjectMeta):
                 return [value]
         return []
 
-    def _castAttrValue(self, op, query, value):
+    def _castAttrValue(self, op: str, query: Any, value: str) -> Any:
         if op == 'exists':
             return value
         if isinstance(query, bool):
@@ -570,7 +638,7 @@ class PlexObject(metaclass=PlexObjectMeta):
             return float(value)
         return value
 
-    def _invalidateCacheAndLoadData(self, data):
+    def _invalidateCacheAndLoadData(self, data: Element) -> None:
         """Load attribute values from Plex XML response and invalidate cached properties."""
         old_data_id = id(getattr(self, '_data', None))
         self._data = data
@@ -581,7 +649,7 @@ class PlexObject(metaclass=PlexObjectMeta):
 
         self._loadData(data)
 
-    def _invalidateCachedProperties(self):
+    def _invalidateCachedProperties(self) -> None:
         """Invalidate all cached data property values."""
         cached_props = getattr(self.__class__, '_cached_data_properties', set())
 
@@ -589,18 +657,18 @@ class PlexObject(metaclass=PlexObjectMeta):
             if prop_name in self.__dict__:
                 del self.__dict__[prop_name]
 
-    def _loadData(self, data):
+    def _loadData(self, data: Element) -> None:
         """ Load attribute values from Plex XML response. """
         raise NotImplementedError('Abstract method not implemented.')
 
-    def _findAndLoadElem(self, data, **kwargs):
+    def _findAndLoadElem(self, data: Element, **kwargs: Any) -> None:
         """ Find and load the first element in the data that matches the specified attributes. """
         for elem in data:
             if self._checkAttrs(elem, **kwargs):
                 self._invalidateCacheAndLoadData(elem)
 
     @property
-    def _searchType(self):
+    def _searchType(self) -> str | None:
         return self.TYPE
 
 
@@ -639,18 +707,18 @@ class PlexPartialObject(PlexObject):
         'skipRefresh': 1,
     }
 
-    def __eq__(self, other):
+    def __eq__(self, other: Any) -> bool:
         if isinstance(other, PlexPartialObject):
             return self.key == other.key
         return NotImplemented
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return hash(repr(self))
 
-    def __iter__(self):
+    def __iter__(self) -> Iterable[Any]:
         yield self
 
-    def __getattribute__(self, attr):
+    def __getattribute__(self, attr: str) -> Any:
         # Dragons inside.. :-/
         value = super(PlexPartialObject, self).__getattribute__(attr)
         # Check a few cases where we don't want to reload
@@ -670,7 +738,7 @@ class PlexPartialObject(PlexObject):
         self._reload(_overwriteNone=False)
         return super(PlexPartialObject, self).__getattribute__(attr)
 
-    def analyze(self):
+    def analyze(self) -> None:
         """ Tell Plex Media Server to performs analysis on it this item to gather
             information. Analysis includes:
 
@@ -692,23 +760,23 @@ class PlexPartialObject(PlexObject):
         key = f"/{self.key.lstrip('/')}/analyze"
         self._server.query(key, method=self._server._session.put)
 
-    def isFullObject(self):
+    def isFullObject(self) -> bool:
         """ Returns True if this is already a full object. A full object means all attributes
             were populated from the api path representing only this item. For example, the
             search result for a movie often only contain a portion of the attributes a full
             object (main url) for that movie would contain.
         """
-        parsed_key = urlparse(self._details_key or self.key)
-        parsed_initpath = urlparse(self._initpath)
+        parsed_key = urlparse(self._details_key or self.key or '')
+        parsed_initpath = urlparse(self._initpath or '')
         query_key = set(parse_qsl(parsed_key.query))
         query_init = set(parse_qsl(parsed_initpath.query))
         return not self.key or (parsed_key.path == parsed_initpath.path and query_key <= query_init)
 
-    def isPartialObject(self):
+    def isPartialObject(self) -> bool:
         """ Returns True if this is not a full object. """
         return not self.isFullObject()
 
-    def isLocked(self, field: str):
+    def isLocked(self, field: str) -> bool:
         """ Returns True if the specified field is locked, otherwise False.
 
             Parameters:
@@ -716,7 +784,7 @@ class PlexPartialObject(PlexObject):
         """
         return next((f.locked for f in self.fields if f.name == field), False)
 
-    def _edit(self, **kwargs):
+    def _edit(self, **kwargs: Any) -> "PlexPartialObject":
         """ Actually edit an object. """
         if isinstance(self._edits, dict):
             self._edits.update(kwargs)
@@ -728,7 +796,7 @@ class PlexPartialObject(PlexObject):
         self.section()._edit(items=self, **kwargs)
         return self
 
-    def edit(self, **kwargs):
+    def edit(self, **kwargs: Any) -> "PlexPartialObject":
         """ Edit an object.
             Note: This is a low level method and you need to know all the field/tag keys.
             See :class:`~plexapi.mixins.EditFieldMixin` and :class:`~plexapi.mixins.EditTagsMixin`
@@ -756,7 +824,7 @@ class PlexPartialObject(PlexObject):
         """
         return self._edit(**kwargs)
 
-    def batchEdits(self):
+    def batchEdits(self) -> "PlexPartialObject":
         """ Enable batch editing mode to save API calls.
             Must call :func:`~plexapi.base.PlexPartialObject.saveEdits` at the end to save all the edits.
             See :class:`~plexapi.mixins.EditFieldMixin` and :class:`~plexapi.mixins.EditTagsMixin`
@@ -776,7 +844,7 @@ class PlexPartialObject(PlexObject):
         self._edits = {}
         return self
 
-    def saveEdits(self):
+    def saveEdits(self) -> "PlexPartialObject":
         """ Save all the batch edits. The object needs to be reloaded manually,
             if required.
             See :func:`~plexapi.base.PlexPartialObject.batchEdits` for details.
@@ -789,7 +857,7 @@ class PlexPartialObject(PlexObject):
         self._edit(**edits)
         return self
 
-    def refresh(self):
+    def refresh(self) -> None:
         """ Refreshing a Library or individual item causes the metadata for the item to be
             refreshed, even if it already has metadata. You can think of refreshing as
             "update metadata for the requested item even if it already has some". You should
@@ -807,11 +875,11 @@ class PlexPartialObject(PlexObject):
         key = f'{self.key}/refresh'
         self._server.query(key, method=self._server._session.put)
 
-    def section(self):
+    def section(self) -> "LibrarySection":
         """ Returns the :class:`~plexapi.library.LibrarySection` this item belongs to. """
         return self._server.library.sectionByID(self.librarySectionID)
 
-    def delete(self):
+    def delete(self) -> Any:
         """ Delete a media element. This has to be enabled under settings > server > library in plex webui. """
         try:
             return self._server.query(self.key, method=self._server._session.delete)
@@ -820,7 +888,7 @@ class PlexPartialObject(PlexObject):
                 'have not allowed items to be deleted', self.key)
             raise
 
-    def history(self, maxresults=None, mindate=None):
+    def history(self, maxresults: int | None = None, mindate: datetime | None = None) -> Any:
         """ Get Play History for a media item.
 
             Parameters:
@@ -829,13 +897,13 @@ class PlexPartialObject(PlexObject):
         """
         return self._server.history(maxresults=maxresults, mindate=mindate, ratingKey=self.ratingKey)
 
-    def _getWebURL(self, base=None):
+    def _getWebURL(self, base: str | None = None) -> str:
         """ Get the Plex Web URL with the correct parameters.
             Private method to allow overriding parameters from subclasses.
         """
         return self._server._buildWebURL(base=base, endpoint='details', key=self.key)
 
-    def getWebURL(self, base=None):
+    def getWebURL(self, base: str | None = None) -> str:
         """ Returns the Plex Web URL for a media item.
 
             Parameters:
@@ -844,7 +912,7 @@ class PlexPartialObject(PlexObject):
         """
         return self._getWebURL(base=base)
 
-    def playQueue(self, *args, **kwargs):
+    def playQueue(self, *args: Any, **kwargs: Any) -> "PlayQueue":
         """ Returns a new :class:`~plexapi.playqueue.PlayQueue` from this media item.
             See :func:`~plexapi.playqueue.PlayQueue.create` for available parameters.
         """
@@ -862,12 +930,12 @@ class Playable:
             playQueueItemID (int): PlayQueue item ID (only populated for :class:`~plexapi.playlist.PlayQueue` items).
     """
 
-    def _loadData(self, data):
+    def _loadData(self, data: Element) -> None:
         """ Load attribute values from Plex XML response. """
         self.playlistItemID = utils.cast(int, data.attrib.get('playlistItemID'))    # playlist
         self.playQueueItemID = utils.cast(int, data.attrib.get('playQueueItemID'))  # playqueue
 
-    def getStreamURL(self, **kwargs):
+    def getStreamURL(self, **kwargs: Any) -> str:
         """ Returns a stream url that may be used by external applications such as VLC.
 
             Parameters:
@@ -909,37 +977,37 @@ class Playable:
             includeToken=True
         )
 
-    def iterParts(self):
+    def iterParts(self) -> "Iterable[MediaPart]":
         """ Iterates over the parts of this media item. """
-        for item in self.media:
+        for item in cast('list[Media]', self.media):
             for part in item.parts:
                 yield part
 
-    def videoStreams(self):
+    def videoStreams(self) -> "list[VideoStream]":
         """ Returns a list of :class:`~plexapi.media.videoStream` objects for all MediaParts. """
         if self.isPartialObject():
             self.reload()
         return sum((part.videoStreams() for part in self.iterParts()), [])
 
-    def audioStreams(self):
+    def audioStreams(self) -> "list[AudioStream]":
         """ Returns a list of :class:`~plexapi.media.AudioStream` objects for all MediaParts. """
         if self.isPartialObject():
             self.reload()
         return sum((part.audioStreams() for part in self.iterParts()), [])
 
-    def subtitleStreams(self):
+    def subtitleStreams(self) -> "list[SubtitleStream]":
         """ Returns a list of :class:`~plexapi.media.SubtitleStream` objects for all MediaParts. """
         if self.isPartialObject():
             self.reload()
         return sum((part.subtitleStreams() for part in self.iterParts()), [])
 
-    def lyricStreams(self):
+    def lyricStreams(self) -> "list[LyricStream]":
         """ Returns a list of :class:`~plexapi.media.LyricStream` objects for all MediaParts. """
         if self.isPartialObject():
             self.reload()
         return sum((part.lyricStreams() for part in self.iterParts()), [])
 
-    def play(self, client):
+    def play(self, client: "PlexClient") -> None:
         """ Start playback on the specified client.
 
             Parameters:
@@ -947,7 +1015,12 @@ class Playable:
         """
         client.playMedia(self)
 
-    def _downloadFilename(self, medias, media, part):
+    def _downloadFilename(
+        self,
+        medias: "list[Media]",
+        media: "Media",
+        part: "MediaPart",
+    ) -> str:
         """ Returns a friendly filename for a media version (or one of its parts).
             See :func:`~plexapi.base.Playable.download`.
         """
@@ -958,7 +1031,15 @@ class Playable:
             name = f'{name} - pt{media.parts.index(part) + 1}'
         return utils.cleanFilename(f'{name}.{media.container}')
 
-    def _downloadPart(self, medias, media, part, savepath=None, keep_original_name=False, **kwargs):
+    def _downloadPart(
+        self,
+        medias: "list[Media]",
+        media: "Media",
+        part: "MediaPart",
+        savepath: str | None = None,
+        keep_original_name: bool = False,
+        **kwargs: Any,
+    ) -> str:
         """ Downloads a single media part. Returns the filepath saved to disk. """
         if not keep_original_name:
             filename = self._downloadFilename(medias, media, part)
@@ -981,7 +1062,12 @@ class Playable:
             session=self._server._session
         )
 
-    def download(self, savepath=None, keep_original_name=False, **kwargs):
+    def download(
+        self,
+        savepath: str | None = None,
+        keep_original_name: bool = False,
+        **kwargs: Any,
+    ) -> list[str]:
         """ Downloads the media item to the specified location.
 
             Parameters:
@@ -1017,7 +1103,7 @@ class Playable:
 
         return filepaths
 
-    def updateProgress(self, time, state='stopped'):
+    def updateProgress(self, time: int, state: str = 'stopped') -> Any:
         """ Set the watched progress for this video.
 
             Note that setting the time to 0 will not work.
@@ -1033,7 +1119,12 @@ class Playable:
         self._server.query(key)
         return self
 
-    def updateTimeline(self, time, state='stopped', duration=None):
+    def updateTimeline(
+        self,
+        time: int,
+        state: str = 'stopped',
+        duration: int | None = None,
+    ) -> Any:
         """ Set the timeline progress for this video.
 
             Parameters:
@@ -1065,7 +1156,7 @@ class PlexSession:
                 if item is being transcoded (None otherwise).
     """
 
-    def _loadData(self, data):
+    def _loadData(self, data: Element) -> None:
         """ Load attribute values from Plex XML response. """
         self.live = utils.cast(bool, data.attrib.get('live', '0'))
         self.sessionKey = utils.cast(int, data.attrib.get('sessionKey'))
@@ -1080,31 +1171,31 @@ class PlexSession:
         # to support lazy loading. See PR #1510
 
     @cached_data_property
-    def player(self):
+    def player(self) -> "PlexObject | None":
         return self.findItem(self._data, etag='Player')
 
     @cached_data_property
-    def session(self):
+    def session(self) -> "PlexObject | None":
         return self.findItem(self._data, etag='Session')
 
     @cached_data_property
-    def transcodeSession(self):
+    def transcodeSession(self) -> "TranscodeSession | None":
         return self.findItem(self._data, etag='TranscodeSession')
 
     @property
-    def players(self):
+    def players(self) -> list[PlexObject]:
         return [self.player] if self.player else []
 
     @property
-    def sessions(self):
+    def sessions(self) -> list[PlexObject]:
         return [self.session] if self.session else []
 
     @property
-    def transcodeSessions(self):
+    def transcodeSessions(self) -> "list[TranscodeSession]":
         return [self.transcodeSession] if self.transcodeSession else []
 
     @cached_data_property
-    def user(self):
+    def user(self) -> "MyPlexAccount | MyPlexUser":
         """ Returns the :class:`~plexapi.myplex.MyPlexAccount` object (for admin)
             or :class:`~plexapi.myplex.MyPlexUser` object (for users) for this session.
         """
@@ -1114,31 +1205,31 @@ class PlexSession:
 
         return myPlexAccount.user(self._username)
 
-    def reload(self):
+    def reload(self) -> "PlexSession":
         """ Reload the data for the session.
             Note: This will return the object as-is if the session is no longer active.
         """
         return self._reload()
 
-    def _reload(self, **kwargs):
+    def _reload(self, **kwargs: Any) -> "PlexSession":
         """ Reload the data for the session. """
         key = self._initpath
         data = self._server.query(key)
         self._findAndLoadElem(data, sessionKey=str(self.sessionKey))
         return self
 
-    def source(self):
+    def source(self) -> "PlexObject":
         """ Return the source media object for the session. """
         return self.fetchItem(self._details_key)
 
-    def stop(self, reason=''):
+    def stop(self, reason: str = '') -> Any:
         """ Stop playback for the session.
 
             Parameters:
                 reason (str): Message displayed to the user for stopping playback.
         """
         params = {
-            'sessionId': self.session.id,
+            'sessionId': cast('PlexObject', self.session).id,
             'reason': reason,
         }
         key = '/status/sessions/terminate'
@@ -1155,31 +1246,31 @@ class PlexHistory:
             viewedAt (datetime): Datetime item was last watched.
     """
 
-    def _loadData(self, data):
+    def _loadData(self, data: Element) -> None:
         """ Load attribute values from Plex XML response. """
         self.accountID = utils.cast(int, data.attrib.get('accountID'))
         self.deviceID = utils.cast(int, data.attrib.get('deviceID'))
         self.historyKey = data.attrib.get('historyKey')
         self.viewedAt = utils.toDatetime(data.attrib.get('viewedAt'))
 
-    def _reload(self, **kwargs):
+    def _reload(self, **kwargs: Any) -> None:
         """ Reload the data for the history entry. """
         raise NotImplementedError('History objects cannot be reloaded. Use source() to get the source media item.')
 
-    def source(self):
+    def source(self) -> "PlexObject | None":
         """ Return the source media object for the history entry
             or None if the media no longer exists on the server.
         """
         return self.fetchItem(self._details_key) if self._details_key else None
 
-    def delete(self):
+    def delete(self) -> Any:
         """ Delete the history entry. """
         return self._server.query(self.historyKey, method=self._server._session.delete)
 
 
 class MediaContainer(
     Generic[PlexObjectT],
-    List[PlexObjectT],
+    list[PlexObjectT],
     PlexObject
 ):
     """ Represents a single MediaContainer.
@@ -1206,8 +1297,8 @@ class MediaContainer(
         server: "PlexServer",
         data: Element,
         *args: PlexObjectT,
-        initpath: Optional[str] = None,
-        parent: Optional[PlexObject] = None,
+        initpath: str | None = None,
+        parent: PlexObject | None = None,
     ) -> None:
         # super calls Generic.__init__ which calls list.__init__ eventually
         super().__init__(*args)
@@ -1215,7 +1306,7 @@ class MediaContainer(
 
     def extend(
         self: MediaContainerT,
-        __iterable: Union[Iterable[PlexObjectT], MediaContainerT],
+        __iterable: "Iterable[PlexObjectT] | MediaContainerT",
     ) -> None:
         curr_size = self.size if self.size is not None else len(self)
         super().extend(__iterable)
@@ -1259,7 +1350,7 @@ class MediaContainer(
                     continue
                 setattr(self, key, getattr(__iterable, key))
 
-    def _loadData(self, data):
+    def _loadData(self, data: Element) -> None:
         """ Load attribute values from Plex XML response. """
         self.allowSync = utils.cast(int, data.attrib.get('allowSync'))
         self.augmentationKey = data.attrib.get('augmentationKey')
